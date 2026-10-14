@@ -1,0 +1,300 @@
+/**
+ * Clean WebP & Alt Auditor admin styles.
+ *
+ * Restrained, WordPress-native visual system: light surfaces, subtle borders,
+ * compact tables, restrained blue accents, accessible status colors.
+ */
+
+.cwaa-wrap {
+	max-width: 1200px;
+}
+
+.cwaa-header {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	margin: 12px 0 8px;
+}
+
+.cwaa-header h1 {
+	font-size: 23px;
+	margin: 0;
+}
+
+.cwaa-subtitle {
+	color: #646970;
+	margin: 4px 0 0;
+	font-size: 13px;
+}
+
+.cwaa-toolbar {
+	margin: 12px 0 16px;
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+/* Metrics */
+.cwaa-metrics {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+	gap: 12px;
+	margin: 16px 0;
+}
+
+.cwaa-metrics-compact {
+	grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+}
+
+.cwaa-metric {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	padding: 14px 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.cwaa-metric-value {
+	font-size: 24px;
+	font-weight: 600;
+	line-height: 1.1;
+	color: #1d2327;
+}
+
+.cwaa-metric-label {
+	font-size: 12px;
+	color: #646970;
+}
+
+.cwaa-metric-alert {
+	border-left: 3px solid #d63638;
+}
+
+/* Panels */
+.cwaa-panel {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	padding: 16px 20px;
+	margin: 16px 0;
+}
+
+.cwaa-panel h2 {
+	font-size: 15px;
+	margin: 0 0 12px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid #f0f0f1;
+}
+
+.cwaa-columns {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 16px;
+}
+
+@media screen and (max-width: 782px) {
+	.cwaa-columns {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* Key-value tables */
+.cwaa-kv {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.cwaa-kv th,
+.cwaa-kv td {
+	text-align: left;
+	padding: 6px 8px;
+	border-bottom: 1px solid #f0f0f1;
+	font-weight: 400;
+	vertical-align: top;
+}
+
+.cwaa-kv th {
+	color: #646970;
+	width: 45%;
+}
+
+/* Tables */
+.cwaa-table {
+	margin-top: 8px;
+}
+
+.cwaa-thumb-cell img {
+	border-radius: 4px;
+	object-fit: cover;
+	vertical-align: middle;
+	margin-right: 8px;
+	border: 1px solid #dcdcde;
+}
+
+.cwaa-thumb-cell {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.cwaa-noimg {
+	display: inline-block;
+	width: 40px;
+	text-align: center;
+	opacity: 0.4;
+}
+
+.cwaa-row-actions {
+	white-space: nowrap;
+}
+
+.cwaa-alt-input {
+	width: 100%;
+	min-width: 180px;
+}
+
+/* Badges */
+.cwaa-badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 10px;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.6;
+	border: 1px solid transparent;
+}
+
+.cwaa-badge-ok {
+	background: #edfaef;
+	color: #00632a;
+	border-color: #b8e6c2;
+}
+
+.cwaa-badge-warn {
+	background: #fcf4e4;
+	color: #8a6116;
+	border-color: #f0dca6;
+}
+
+.cwaa-badge-error {
+	background: #fcf0f1;
+	color: #8a1f24;
+	border-color: #f1c1c3;
+}
+
+.cwaa-badge-info {
+	background: #eef4fb;
+	color: #0a4b78;
+	border-color: #c3dbf0;
+}
+
+.cwaa-badge-neutral {
+	background: #f0f0f1;
+	color: #50575e;
+	border-color: #dcdcde;
+}
+
+/* Flags */
+.cwaa-flags {
+	display: inline-flex;
+	gap: 4px;
+	flex-wrap: wrap;
+	margin-top: 4px;
+}
+
+.cwaa-flag {
+	font-size: 10px;
+	background: #f6f7f7;
+	border: 1px solid #dcdcde;
+	border-radius: 3px;
+	padding: 1px 5px;
+	color: #50575e;
+}
+
+/* Severity */
+.cwaa-sev {
+	text-transform: capitalize;
+	font-size: 12px;
+}
+
+.cwaa-sev-error {
+	color: #d63638;
+	font-weight: 600;
+}
+
+.cwaa-sev-warning {
+	color: #996800;
+}
+
+/* Toolbars / actions */
+.cwaa-actions {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+	margin: 8px 0;
+}
+
+.cwaa-filters {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+	margin-bottom: 12px;
+}
+
+.cwaa-filters .subsubsub {
+	margin: 0;
+}
+
+.cwaa-bulk-bar {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	flex-wrap: wrap;
+	padding: 8px 0;
+	border-top: 1px solid #f0f0f1;
+	border-bottom: 1px solid #f0f0f1;
+	margin-bottom: 8px;
+}
+
+.cwaa-bulk-bar input[type="text"] {
+	min-width: 260px;
+}
+
+/* Progress / status */
+.cwaa-queue-counts {
+	display: flex;
+	gap: 16px;
+	flex-wrap: wrap;
+	margin: 8px 0;
+	font-size: 13px;
+}
+
+.cwaa-status-line {
+	min-height: 20px;
+	color: #0a4b78;
+	font-size: 13px;
+}
+
+/* Empty / hint */
+.cwaa-empty {
+	color: #646970;
+	font-style: italic;
+	padding: 12px 0;
+}
+
+.cwaa-hint {
+	color: #646970;
+	font-size: 12px;
+	margin: 8px 0 0;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+	* {
+		transition: none !important;
+		animation: none !important;
+	}
+}

@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<ruleset name="Clean WebP & Alt Auditor">
+	<description>WordPress Coding Standards for the plugin.</description>
+
+	<file>.</file>
+
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+	<exclude-pattern>*/tests/standalone.php</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="colors"/>
+	<arg value="sp"/>
+
+	<rule ref="WordPress">
+		<!-- Allow short array syntax is not required; we follow WP long-array by default. -->
+	</rule>
+
+	<!-- Text domain enforcement. -->
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="clean-webp-alt-auditor"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Minimum WP version for deprecation checks. -->
+	<config name="minimum_wp_version" value="6.2"/>
+
+	<!-- PHP compatibility target. -->
+	<config name="testVersion" value="7.4-"/>
+	<rule ref="PHPCompatibilityWP"/>
+</ruleset>

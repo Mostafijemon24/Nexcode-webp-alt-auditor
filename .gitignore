@@ -1,0 +1,26 @@
+# Dependencies
+/vendor/
+/node_modules/
+
+# Build / release artifacts
+/build/
+/dist/
+*.zip
+
+# Composer lock is committed for apps; for a distributed plugin we keep it ignored.
+composer.lock
+
+# Local env & editor
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# PHPUnit
+.phpunit.result.cache
+/clover.xml
+/coverage/
+
+# WordPress test library (local)
+/wordpress/
+/wordpress-tests-lib/
