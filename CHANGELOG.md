@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.1] - 2026-12-14
 
 ### Fixed
 
@@ -42,4 +42,5 @@ All notable changes to this project are documented here. The format is based on
 - Internationalization throughout; WordPress Coding Standards and PHPUnit config;
   GitHub Actions CI.
 
-[1.0.0]: https://github.com/mostafijemon/clean-webp-alt-auditor/releases/tag/1.0.0
+[1.0.1]: https://github.com/Mostafijemon24/clean-webp-alt-auditor/releases/tag/v1.0.1
+[1.0.0]: https://github.com/Mostafijemon24/clean-webp-alt-auditor/releases/tag/v1.0.0

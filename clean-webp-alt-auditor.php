@@ -3,7 +3,7 @@
  * Plugin Name:       Clean WebP & Alt Auditor
  * Plugin URI:        https://github.com/mostafijemon/clean-webp-alt-auditor
  * Description:       Local WebP image converter and alternative-text auditor. Converts JPEG/PNG uploads to WebP while preserving originals, processes existing libraries in bounded batches, and audits Media Library alt text (missing vs. intentionally empty vs. present). No external APIs required.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Mostafijemon
@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Plugin version. Bump on every release; drives migrations and asset cache-busting.
  */
 if ( ! defined( 'CWAA_VERSION' ) ) {
-	define( 'CWAA_VERSION', '1.0.0' );
+	define( 'CWAA_VERSION', '1.0.1' );
 }
 
 /**
