@@ -13,6 +13,9 @@ All notable changes to this project are documented here. The format is based on
   bound with the `%i` identifier placeholder; view-template and uninstall
   variables use the `cwaa_` prefix; removed the redundant
   `load_plugin_textdomain()` call.
+- Activity-log filtering and queue claiming no longer assemble SQL fragments at
+  runtime; every query is a fixed prepared statement. Claiming now skips rows
+  another worker already took.
 - readme.txt: "Tested up to" raised to 7.2 and the short description trimmed
   under 150 characters.
 - `phpcs.xml.dist` was invalid XML (unescaped `&` in the ruleset name).

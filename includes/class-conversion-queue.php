@@ -96,19 +96,25 @@ class CWAA_Conversion_Queue {
 			return array();
 		}
 
-		// $placeholders contains only "%d" fragments, one per claimed ID.
-		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-		$params       = array_merge( array( $table, $now ), $ids );
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
-		$wpdb->query(
-			$wpdb->prepare(
-				"UPDATE %i SET status = 'processing', attempts = attempts + 1, updated_at = %s WHERE attachment_id IN ({$placeholders})",
-				$params
-			)
-		);
+		// Claim each row individually; the status guard means a row another
+		// worker already claimed is skipped instead of being processed twice.
+		$claimed = array();
+		foreach ( $ids as $id ) {
+			$updated = $wpdb->query(
+				$wpdb->prepare(
+					"UPDATE %i SET status = 'processing', attempts = attempts + 1, updated_at = %s WHERE attachment_id = %d AND status = 'queued'",
+					$table,
+					$now,
+					$id
+				)
+			);
+			if ( $updated ) {
+				$claimed[] = $id;
+			}
+		}
 		// phpcs:enable
 
-		return $ids;
+		return $claimed;
 	}
 
 	/**
