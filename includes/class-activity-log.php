@@ -91,37 +91,49 @@ class CWAA_Activity_Log {
 			)
 		);
 
-		$where  = array( '1=1' );
-		$params = array();
+		$type          = sanitize_key( (string) $args['type'] );
+		$severity      = sanitize_key( (string) $args['severity'] );
+		$attachment_id = absint( $args['attachment_id'] );
+		$table         = $this->table();
+		$per_page      = max( 1, min( 200, absint( $args['per_page'] ) ) );
+		$page          = max( 1, absint( $args['page'] ) );
+		$offset        = ( $page - 1 ) * $per_page;
 
-		if ( '' !== $args['type'] ) {
-			$where[]  = 'event_type = %s';
-			$params[] = sanitize_key( $args['type'] );
-		}
-		if ( '' !== $args['severity'] ) {
-			$where[]  = 'severity = %s';
-			$params[] = sanitize_key( $args['severity'] );
-		}
-		if ( $args['attachment_id'] > 0 ) {
-			$where[]  = 'attachment_id = %d';
-			$params[] = absint( $args['attachment_id'] );
-		}
-
-		$where_sql = implode( ' AND ', $where );
-		$table     = $this->table();
-		$per_page  = max( 1, min( 200, absint( $args['per_page'] ) ) );
-		$page      = max( 1, absint( $args['page'] ) );
-		$offset    = ( $page - 1 ) * $per_page;
-
-		// $where_sql is built above solely from fixed column/placeholder fragments;
-		// every value (and the table name, via %i) is bound through prepare().
-		$count_params = array_merge( array( $table ), $params );
-		$query_params = array_merge( array( $table ), $params, array( $per_page, $offset ) );
-
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
-		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE {$where_sql}", $count_params ) );
+		// Fixed SQL: an empty filter value switches that condition off, so no
+		// query fragment is ever built dynamically.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery
+		$total = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM %i
+				 WHERE ( %s = '' OR event_type = %s )
+				   AND ( %s = '' OR severity = %s )
+				   AND ( %d = 0 OR attachment_id = %d )",
+				$table,
+				$type,
+				$type,
+				$severity,
+				$severity,
+				$attachment_id,
+				$attachment_id
+			)
+		);
 		$items = $wpdb->get_results(
-			$wpdb->prepare( "SELECT * FROM %i WHERE {$where_sql} ORDER BY id DESC LIMIT %d OFFSET %d", $query_params ),
+			$wpdb->prepare(
+				"SELECT * FROM %i
+				 WHERE ( %s = '' OR event_type = %s )
+				   AND ( %s = '' OR severity = %s )
+				   AND ( %d = 0 OR attachment_id = %d )
+				 ORDER BY id DESC LIMIT %d OFFSET %d",
+				$table,
+				$type,
+				$type,
+				$severity,
+				$severity,
+				$attachment_id,
+				$attachment_id,
+				$per_page,
+				$offset
+			),
 			ARRAY_A
 		);
 		// phpcs:enable

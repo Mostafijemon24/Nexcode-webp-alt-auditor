@@ -64,7 +64,7 @@ Conversion is disabled gracefully and Diagnostics explains why; the rest of the 
 == Changelog ==
 
 = 1.0.1 =
-* Plugin Check compliance: file operations use the WP_Filesystem API and wp_delete_file(); database table names are bound with %i placeholders; template variables are prefixed.
+* Plugin Check compliance: file operations use the WP_Filesystem API and wp_delete_file(); all SQL is fixed prepared statements with %i table-name placeholders; template variables are prefixed.
 * Removed the redundant load_plugin_textdomain() call (WordPress loads translations automatically).
 * Tested up to WordPress 7.2; shorter short description.
 
