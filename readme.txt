@@ -4,7 +4,7 @@ Tags: webp, image optimization, accessibility, alt text, media
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,10 +63,18 @@ Conversion is disabled gracefully and Diagnostics explains why; the rest of the 
 
 == Changelog ==
 
+= 1.0.1 =
+* Plugin Check compliance: file operations use the WP_Filesystem API and wp_delete_file(); database table names are bound with %i placeholders; template variables are prefixed.
+* Removed the redundant load_plugin_textdomain() call (WordPress loads translations automatically).
+* Tested up to WordPress 7.2; shorter short description.
+
 = 1.0.0 =
 * Initial release: automatic and batch WebP conversion, original preservation, opt-in picture-tag delivery with rollback, alt-text auditor (missing/empty/present), diagnostics, activity log, and seven admin screens.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Maintenance release: WordPress.org Plugin Check fixes and WordPress 7.2 compatibility. No settings or data changes.
 
 = 1.0.0 =
 Initial release.
