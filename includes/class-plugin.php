@@ -132,8 +132,6 @@ final class CWAA_Plugin {
 		}
 		$this->booted = true;
 
-		load_plugin_textdomain( 'clean-webp-alt-auditor', false, dirname( CWAA_PLUGIN_BASENAME ) . '/languages' );
-
 		// Run deferred migrations if the stored DB version is behind.
 		add_action( 'admin_init', array( 'CWAA_Activator', 'maybe_upgrade' ) );
 

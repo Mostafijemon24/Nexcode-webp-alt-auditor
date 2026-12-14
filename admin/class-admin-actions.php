@@ -84,7 +84,7 @@ class CWAA_Admin_Actions {
 	 * @return int
 	 */
 	private function request_attachment_id() {
-		return isset( $_POST['attachment_id'] ) ? absint( wp_unslash( $_POST['attachment_id'] ) ) : 0;
+		return isset( $_POST['attachment_id'] ) ? absint( wp_unslash( $_POST['attachment_id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in guard().
 	}
 
 	/**
@@ -120,7 +120,7 @@ class CWAA_Admin_Actions {
 	public function scan_existing() {
 		$this->guard();
 
-		$offset = isset( $_POST['offset'] ) ? absint( wp_unslash( $_POST['offset'] ) ) : 0;
+		$offset = isset( $_POST['offset'] ) ? absint( wp_unslash( $_POST['offset'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in guard().
 		$repo   = new CWAA_Attachment_Repository();
 		$ids    = $repo->eligible_ids( 200, $offset );
 
@@ -152,7 +152,7 @@ class CWAA_Admin_Actions {
 	 */
 	public function run_batch() {
 		$this->guard();
-		$result = $this->plugin->worker->run_batch();
+		$result           = $this->plugin->worker->run_batch();
 		$result['counts'] = $this->plugin->queue->status_counts();
 		wp_send_json_success( $result );
 	}
@@ -176,8 +176,8 @@ class CWAA_Admin_Actions {
 		$this->guard();
 		global $wpdb;
 		$table = $wpdb->prefix . 'cwaa_jobs';
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-		$ids = $wpdb->get_col( "SELECT attachment_id FROM {$table} WHERE status = 'failed'" );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT attachment_id FROM %i WHERE status = 'failed'", $table ) );
 		$n   = 0;
 		foreach ( (array) $ids as $id ) {
 			if ( $this->plugin->queue->retry( (int) $id ) ) {
@@ -206,7 +206,7 @@ class CWAA_Admin_Actions {
 	public function update_alt() {
 		$this->guard();
 		$id  = $this->request_attachment_id();
-		$alt = isset( $_POST['alt'] ) ? sanitize_text_field( wp_unslash( $_POST['alt'] ) ) : '';
+		$alt = isset( $_POST['alt'] ) ? sanitize_text_field( wp_unslash( $_POST['alt'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in guard().
 
 		$result = $this->plugin->auditor->update_alt( $id, $alt );
 		if ( is_wp_error( $result ) ) {
@@ -227,8 +227,8 @@ class CWAA_Admin_Actions {
 	 */
 	public function bulk_alt() {
 		$this->guard();
-		$ids = isset( $_POST['ids'] ) ? array_map( 'absint', (array) wp_unslash( $_POST['ids'] ) ) : array();
-		$alt = isset( $_POST['alt'] ) ? sanitize_text_field( wp_unslash( $_POST['alt'] ) ) : '';
+		$ids = isset( $_POST['ids'] ) ? array_map( 'absint', (array) wp_unslash( $_POST['ids'] ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in guard().
+		$alt = isset( $_POST['alt'] ) ? sanitize_text_field( wp_unslash( $_POST['alt'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in guard().
 		$ids = array_filter( array_slice( $ids, 0, 200 ) );
 
 		$updated = 0;
@@ -253,8 +253,8 @@ class CWAA_Admin_Actions {
 	 */
 	public function set_review() {
 		$this->guard();
-		$id    = $this->request_attachment_id();
-		$state = isset( $_POST['state'] ) ? sanitize_key( wp_unslash( $_POST['state'] ) ) : '';
+		$id     = $this->request_attachment_id();
+		$state  = isset( $_POST['state'] ) ? sanitize_key( wp_unslash( $_POST['state'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in guard().
 		$result = $this->plugin->auditor->set_review_state( $id, $state );
 		if ( is_wp_error( $result ) ) {
 			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
@@ -315,7 +315,7 @@ class CWAA_Admin_Actions {
 		$this->guard();
 		$rows = $this->plugin->auditor->export_rows( 2000 );
 
-		$csv  = "id,filename,alt_status,alt_text,mime\n";
+		$csv = "id,filename,alt_status,alt_text,mime\n";
 		foreach ( $rows as $row ) {
 			$csv .= sprintf(
 				"%d,%s,%s,%s,%s\n",

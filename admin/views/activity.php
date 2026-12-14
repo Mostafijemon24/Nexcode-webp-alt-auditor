@@ -10,14 +10,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$log      = $data['log'];
-$paged    = (int) $data['paged'];
-$type     = $data['type'];
-$severity = $data['severity'];
-$per_page = (int) $data['per_page'];
-$total    = (int) $log['total'];
-$pages    = (int) ceil( $total / max( 1, $per_page ) );
-$base_url = admin_url( 'admin.php?page=cwaa-activity' );
+$cwaa_log      = $data['log'];
+$cwaa_paged    = (int) $data['paged'];
+$cwaa_type     = $data['type'];
+$cwaa_severity = $data['severity'];
+$cwaa_per_page = (int) $data['per_page'];
+$cwaa_total    = (int) $cwaa_log['total'];
+$cwaa_pages    = (int) ceil( $cwaa_total / max( 1, $cwaa_per_page ) );
+$cwaa_base_url = admin_url( 'admin.php?page=cwaa-activity' );
 ?>
 <div class="wrap cwaa-wrap">
 	<?php CWAA_Admin_Pages::header( __( 'Activity History', 'clean-webp-alt-auditor' ), __( 'Conversion, audit, metadata, rollback, and failure events. Retention is configurable in Settings.', 'clean-webp-alt-auditor' ) ); ?>
@@ -28,15 +28,15 @@ $base_url = admin_url( 'admin.php?page=cwaa-activity' );
 			<label for="cwaa-sev" class="screen-reader-text"><?php esc_html_e( 'Severity', 'clean-webp-alt-auditor' ); ?></label>
 			<select name="severity" id="cwaa-sev">
 				<option value=""><?php esc_html_e( 'All severities', 'clean-webp-alt-auditor' ); ?></option>
-				<?php foreach ( array( 'info', 'warning', 'error' ) as $sev ) : ?>
-					<option value="<?php echo esc_attr( $sev ); ?>" <?php selected( $severity, $sev ); ?>><?php echo esc_html( ucfirst( $sev ) ); ?></option>
+				<?php foreach ( array( 'info', 'warning', 'error' ) as $cwaa_sev ) : ?>
+					<option value="<?php echo esc_attr( $cwaa_sev ); ?>" <?php selected( $cwaa_severity, $cwaa_sev ); ?>><?php echo esc_html( ucfirst( $cwaa_sev ) ); ?></option>
 				<?php endforeach; ?>
 			</select>
 			<button type="submit" class="button"><?php esc_html_e( 'Filter', 'clean-webp-alt-auditor' ); ?></button>
 			<button type="button" class="button button-link-delete" id="cwaa-clear-log"><?php esc_html_e( 'Clear log', 'clean-webp-alt-auditor' ); ?></button>
 		</form>
 
-		<?php if ( empty( $log['items'] ) ) : ?>
+		<?php if ( empty( $cwaa_log['items'] ) ) : ?>
 			<p class="cwaa-empty"><?php esc_html_e( 'No activity recorded.', 'clean-webp-alt-auditor' ); ?></p>
 		<?php else : ?>
 			<table class="widefat striped cwaa-table">
@@ -48,30 +48,30 @@ $base_url = admin_url( 'admin.php?page=cwaa-activity' );
 					<th><?php esc_html_e( 'Message', 'clean-webp-alt-auditor' ); ?></th>
 				</tr></thead>
 				<tbody>
-				<?php foreach ( $log['items'] as $event ) : ?>
+				<?php foreach ( $cwaa_log['items'] as $cwaa_event ) : ?>
 					<tr>
-						<td><?php echo esc_html( mysql2date( 'Y-m-d H:i:s', $event['created_at'] ) ); ?></td>
-						<td><?php echo esc_html( $event['event_type'] ); ?></td>
-						<td><span class="cwaa-sev cwaa-sev-<?php echo esc_attr( $event['severity'] ); ?>"><?php echo esc_html( $event['severity'] ); ?></span></td>
-						<td><?php echo $event['attachment_id'] ? esc_html( '#' . (int) $event['attachment_id'] ) : '&mdash;'; ?></td>
-						<td><?php echo esc_html( $event['message'] ); ?></td>
+						<td><?php echo esc_html( mysql2date( 'Y-m-d H:i:s', $cwaa_event['created_at'] ) ); ?></td>
+						<td><?php echo esc_html( $cwaa_event['event_type'] ); ?></td>
+						<td><span class="cwaa-sev cwaa-sev-<?php echo esc_attr( $cwaa_event['severity'] ); ?>"><?php echo esc_html( $cwaa_event['severity'] ); ?></span></td>
+						<td><?php echo $cwaa_event['attachment_id'] ? esc_html( '#' . (int) $cwaa_event['attachment_id'] ) : '&mdash;'; ?></td>
+						<td><?php echo esc_html( $cwaa_event['message'] ); ?></td>
 					</tr>
 				<?php endforeach; ?>
 				</tbody>
 			</table>
 
 			<?php
-			$links = paginate_links(
+			$cwaa_links = paginate_links(
 				array(
-					'base'    => add_query_arg( 'paged', '%#%', add_query_arg( array( 'severity' => $severity ), $base_url ) ),
+					'base'    => add_query_arg( 'paged', '%#%', add_query_arg( array( 'severity' => $cwaa_severity ), $cwaa_base_url ) ),
 					'format'  => '',
-					'current' => $paged,
-					'total'   => $pages,
+					'current' => $cwaa_paged,
+					'total'   => $cwaa_pages,
 					'type'    => 'plain',
 				)
 			);
-			if ( $links ) {
-				echo '<div class="tablenav"><div class="tablenav-pages">' . wp_kses_post( $links ) . '</div></div>';
+			if ( $cwaa_links ) {
+				echo '<div class="tablenav"><div class="tablenav-pages">' . wp_kses_post( $cwaa_links ) . '</div></div>';
 			}
 			?>
 		<?php endif; ?>

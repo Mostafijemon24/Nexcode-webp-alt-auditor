@@ -2,13 +2,13 @@
 Contributors: mostafijemon
 Tags: webp, image optimization, accessibility, alt text, media
 Requires at least: 6.2
-Tested up to: 6.7
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Local WebP image converter and alternative-text auditor. Converts JPEG/PNG to WebP while preserving originals, and audits Media Library alt text. No external APIs.
+Convert JPEG/PNG images to WebP locally while keeping originals, and audit Media Library alt text. No external APIs.
 
 == Description ==
 

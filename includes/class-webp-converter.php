@@ -180,9 +180,9 @@ class CWAA_WebP_Converter {
 				'bytes'       => $result['bytes_after'],
 				'source'      => wp_basename( $file ),
 			);
-			$bytes_before += $result['bytes_before'];
-			$bytes_after  += $result['bytes_after'];
-			$any_success   = true;
+			$bytes_before     += $result['bytes_before'];
+			$bytes_after      += $result['bytes_after'];
+			$any_success       = true;
 		}
 
 		if ( ! $any_success ) {
@@ -225,7 +225,7 @@ class CWAA_WebP_Converter {
 			return new WP_Error( 'cwaa_not_readable', __( 'Source file is not readable.', 'clean-webp-alt-auditor' ) );
 		}
 
-		$engine  = $this->capabilities->preferred_engine();
+		$engine = $this->capabilities->preferred_engine();
 		if ( '' === $engine ) {
 			return new WP_Error( 'cwaa_no_engine', __( 'No WebP-capable image engine is available.', 'clean-webp-alt-auditor' ) );
 		}
@@ -263,13 +263,14 @@ class CWAA_WebP_Converter {
 			return new WP_Error( 'cwaa_larger_output', __( 'WebP output was not smaller than the source; skipped by policy.', 'clean-webp-alt-auditor' ) );
 		}
 
-		// Atomic move into place.
-		if ( ! @rename( $tmp, $dest ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		// Move into place (a rename within the same directory, so effectively atomic).
+		$fs = $this->filesystem();
+		if ( ! $fs->move( $tmp, $dest, true ) ) {
 			$this->safe_unlink( $tmp );
 			return new WP_Error( 'cwaa_write_failed', __( 'Failed to write the WebP derivative.', 'clean-webp-alt-auditor' ) );
 		}
 
-		@chmod( $dest, ( fileperms( $source ) & 0777 ) | 0644 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		$fs->chmod( $dest, ( fileperms( $source ) & 0777 ) | 0644 );
 
 		return array(
 			'dest'         => $dest,
@@ -405,9 +406,30 @@ class CWAA_WebP_Converter {
 	 * @return bool
 	 */
 	private function safe_unlink( $path ) {
-		if ( is_string( $path ) && file_exists( $path ) && is_writable( $path ) ) {
-			return @unlink( $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		if ( ! is_string( $path ) || '' === $path || ! file_exists( $path ) ) {
+			return false;
 		}
-		return false;
+		wp_delete_file( $path );
+		return ! file_exists( $path );
+	}
+
+	/**
+	 * Direct filesystem access via the WP_Filesystem API.
+	 *
+	 * The converter only touches files inside the uploads directory from admin,
+	 * AJAX and cron contexts, where no credentials form can be shown, so the
+	 * direct transport is used explicitly rather than WP_Filesystem() (which may
+	 * pick FTP/SSH and require credentials).
+	 *
+	 * @return WP_Filesystem_Direct
+	 */
+	private function filesystem() {
+		static $fs = null;
+		if ( null === $fs ) {
+			require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
+			require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-direct.php';
+			$fs = new WP_Filesystem_Direct( null );
+		}
+		return $fs;
 	}
 }
