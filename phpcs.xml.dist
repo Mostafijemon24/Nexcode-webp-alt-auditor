@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<ruleset name="Clean WebP & Alt Auditor">
+<ruleset name="Clean WebP &amp; Alt Auditor">
 	<description>WordPress Coding Standards for the plugin.</description>
 
 	<file>.</file>

@@ -42,12 +42,13 @@ class CWAA_Conversion_Queue {
 		$table = $this->table();
 
 		// Insert or reset an existing row to queued.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$result = $wpdb->query(
 			$wpdb->prepare(
-				"INSERT INTO {$table} (attachment_id, status, attempts, created_at, updated_at)
+				"INSERT INTO %i (attachment_id, status, attempts, created_at, updated_at)
 				 VALUES (%d, 'queued', 0, %s, %s)
 				 ON DUPLICATE KEY UPDATE status = 'queued', message = '', updated_at = VALUES(updated_at)",
+				$table,
 				$attachment_id,
 				$now,
 				$now
@@ -85,9 +86,9 @@ class CWAA_Conversion_Queue {
 		$table = $this->table();
 		$now   = current_time( 'mysql', true );
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery
 		$ids = $wpdb->get_col(
-			$wpdb->prepare( "SELECT attachment_id FROM {$table} WHERE status = 'queued' ORDER BY id ASC LIMIT %d", $limit )
+			$wpdb->prepare( "SELECT attachment_id FROM %i WHERE status = 'queued' ORDER BY id ASC LIMIT %d", $table, $limit )
 		);
 
 		$ids = array_map( 'intval', (array) $ids );
@@ -95,11 +96,13 @@ class CWAA_Conversion_Queue {
 			return array();
 		}
 
+		// $placeholders contains only "%d" fragments, one per claimed ID.
 		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-		$params       = array_merge( array( $now ), $ids );
+		$params       = array_merge( array( $table, $now ), $ids );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 		$wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$table} SET status = 'processing', attempts = attempts + 1, updated_at = %s WHERE attachment_id IN ({$placeholders})",
+				"UPDATE %i SET status = 'processing', attempts = attempts + 1, updated_at = %s WHERE attachment_id IN ({$placeholders})",
 				$params
 			)
 		);
@@ -153,8 +156,8 @@ class CWAA_Conversion_Queue {
 	public function cancel_pending() {
 		global $wpdb;
 		$table = $this->table();
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-		return (int) $wpdb->query( "DELETE FROM {$table} WHERE status IN ('queued','processing')" );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return (int) $wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE status IN ('queued','processing')", $table ) );
 	}
 
 	/**
@@ -166,8 +169,8 @@ class CWAA_Conversion_Queue {
 		global $wpdb;
 		$table  = $this->table();
 		$cutoff = gmdate( 'Y-m-d H:i:s', time() - ( 10 * MINUTE_IN_SECONDS ) );
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-		return (int) $wpdb->query( $wpdb->prepare( "UPDATE {$table} SET status = 'queued' WHERE status = 'processing' AND updated_at < %s", $cutoff ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return (int) $wpdb->query( $wpdb->prepare( "UPDATE %i SET status = 'queued' WHERE status = 'processing' AND updated_at < %s", $table, $cutoff ) );
 	}
 
 	/**
@@ -178,9 +181,9 @@ class CWAA_Conversion_Queue {
 	public function status_counts() {
 		global $wpdb;
 		$table = $this->table();
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-		$rows  = $wpdb->get_results( "SELECT status, COUNT(*) AS n FROM {$table} GROUP BY status", ARRAY_A );
-		$out   = array();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT status, COUNT(*) AS n FROM %i GROUP BY status', $table ), ARRAY_A );
+		$out  = array();
 		foreach ( (array) $rows as $row ) {
 			$out[ $row['status'] ] = (int) $row['n'];
 		}
@@ -197,7 +200,7 @@ class CWAA_Conversion_Queue {
 		global $wpdb;
 		$table = $this->table();
 		$limit = max( 1, min( 100, absint( $limit ) ) );
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} ORDER BY updated_at DESC LIMIT %d", $limit ), ARRAY_A );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY updated_at DESC LIMIT %d', $table, $limit ), ARRAY_A );
 	}
 }

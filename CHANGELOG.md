@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Plugin Check findings: file moves, permission changes and deletes now go
+  through `WP_Filesystem_Direct` and `wp_delete_file()`; table names in SQL are
+  bound with the `%i` identifier placeholder; view-template and uninstall
+  variables use the `cwaa_` prefix; removed the redundant
+  `load_plugin_textdomain()` call.
+- readme.txt: "Tested up to" raised to 7.2 and the short description trimmed
+  under 150 characters.
+- `phpcs.xml.dist` was invalid XML (unescaped `&` in the ruleset name).
+
 ## [1.0.0] - 2026-10-15
 
 ### Added

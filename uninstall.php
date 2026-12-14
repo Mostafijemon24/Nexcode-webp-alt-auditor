@@ -27,13 +27,13 @@ delete_post_meta_by_key( '_cwaa_status' );
 delete_post_meta_by_key( '_cwaa_alt_review' );
 
 // Drop custom tables.
-$tables = array(
+$cwaa_tables = array(
 	$wpdb->prefix . 'cwaa_jobs',
 	$wpdb->prefix . 'cwaa_activity',
 );
-foreach ( $tables as $table ) {
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-	$wpdb->query( "DROP TABLE IF EXISTS {$table}" );
+foreach ( $cwaa_tables as $cwaa_table ) {
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Dropping the plugin's own tables on uninstall.
+	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $cwaa_table ) );
 }
 
 // Clear any scheduled events.

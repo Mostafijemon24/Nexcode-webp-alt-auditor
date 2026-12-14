@@ -10,8 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$checks = $data['checks'];
-$labels = array(
+$cwaa_checks = $data['checks'];
+$cwaa_labels = array(
 	CWAA_Diagnostics::PASS        => array( 'ok', __( 'Passed', 'clean-webp-alt-auditor' ) ),
 	CWAA_Diagnostics::WARN        => array( 'warn', __( 'Warning', 'clean-webp-alt-auditor' ) ),
 	CWAA_Diagnostics::FAIL        => array( 'error', __( 'Failed', 'clean-webp-alt-auditor' ) ),
@@ -30,13 +30,13 @@ $labels = array(
 			</tr></thead>
 			<tbody>
 			<?php
-			foreach ( $checks as $check ) :
-				$meta = isset( $labels[ $check['state'] ] ) ? $labels[ $check['state'] ] : array( 'neutral', $check['state'] );
+			foreach ( $cwaa_checks as $cwaa_check ) :
+				$cwaa_meta = isset( $cwaa_labels[ $cwaa_check['state'] ] ) ? $cwaa_labels[ $cwaa_check['state'] ] : array( 'neutral', $cwaa_check['state'] );
 				?>
 				<tr>
-					<td><?php echo esc_html( $check['label'] ); ?></td>
-					<td><span class="cwaa-badge cwaa-badge-<?php echo esc_attr( $meta[0] ); ?>"><?php echo esc_html( $meta[1] ); ?></span></td>
-					<td><?php echo esc_html( $check['detail'] ); ?></td>
+					<td><?php echo esc_html( $cwaa_check['label'] ); ?></td>
+					<td><span class="cwaa-badge cwaa-badge-<?php echo esc_attr( $cwaa_meta[0] ); ?>"><?php echo esc_html( $cwaa_meta[1] ); ?></span></td>
+					<td><?php echo esc_html( $cwaa_check['detail'] ); ?></td>
 				</tr>
 			<?php endforeach; ?>
 			</tbody>
