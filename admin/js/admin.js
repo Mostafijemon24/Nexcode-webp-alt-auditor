@@ -1,13 +1,13 @@
 /**
- * Clean WebP & Alt Auditor admin interactions.
+ * Nexcode WebP & Alt Auditor admin interactions.
  *
- * All state-changing requests send the nonce from cwaaData and expect the
+ * All state-changing requests send the nonce from nxwaData and expect the
  * standard WP AJAX success/error envelope.
  */
 ( function ( $ ) {
 	'use strict';
 
-	var D = window.cwaaData || {};
+	var D = window.nxwaData || {};
 	var S = D.strings || {};
 
 	/**
@@ -25,14 +25,14 @@
 	}
 
 	function setStatus( msg ) {
-		$( '#cwaa-status-line' ).text( msg || '' );
+		$( '#nxwa-status-line' ).text( msg || '' );
 	}
 
 	function updateCounts( counts ) {
 		if ( ! counts ) {
 			return;
 		}
-		$( '.cwaa-queue-counts [data-count]' ).each( function () {
+		$( '.nxwa-queue-counts [data-count]' ).each( function () {
 			var key = $( this ).data( 'count' );
 			var val = counts[ key ] || 0;
 			$( this ).find( 'strong' ).text( val );
@@ -41,12 +41,12 @@
 
 	/* ---- Converter screen ---- */
 
-	$( '#cwaa-scan' ).on( 'click', function () {
+	$( '#nxwa-scan' ).on( 'click', function () {
 		var $btn = $( this ).prop( 'disabled', true );
 		setStatus( S.working || 'Working…' );
 
 		function sweep( offset ) {
-			post( 'cwaa_scan_existing', { offset: offset } )
+			post( 'nxwa_scan_existing', { offset: offset } )
 				.done( function ( res ) {
 					if ( ! res || ! res.success ) {
 						setStatus( ( res && res.data && res.data.message ) || S.error );
@@ -71,10 +71,10 @@
 		sweep( 0 );
 	} );
 
-	$( '#cwaa-run-batch' ).on( 'click', function () {
+	$( '#nxwa-run-batch' ).on( 'click', function () {
 		var $btn = $( this ).prop( 'disabled', true );
 		setStatus( S.working );
-		post( 'cwaa_run_batch' )
+		post( 'nxwa_run_batch' )
 			.done( function ( res ) {
 				if ( res && res.success ) {
 					setStatus( 'Processed ' + res.data.processed + ' (converted ' + res.data.converted + ', failed ' + res.data.failed + ').' );
@@ -88,8 +88,8 @@
 			} );
 	} );
 
-	$( '#cwaa-retry' ).on( 'click', function () {
-		post( 'cwaa_retry_failed' ).done( function ( res ) {
+	$( '#nxwa-retry' ).on( 'click', function () {
+		post( 'nxwa_retry_failed' ).done( function ( res ) {
 			if ( res && res.success ) {
 				setStatus( 'Requeued ' + res.data.requeued + ' failed item(s).' );
 				updateCounts( res.data.counts );
@@ -97,8 +97,8 @@
 		} );
 	} );
 
-	$( '#cwaa-cancel' ).on( 'click', function () {
-		post( 'cwaa_cancel_queue' ).done( function ( res ) {
+	$( '#nxwa-cancel' ).on( 'click', function () {
+		post( 'nxwa_cancel_queue' ).done( function ( res ) {
 			if ( res && res.success ) {
 				setStatus( 'Cancelled ' + res.data.cancelled + ' pending job(s).' );
 				updateCounts( res.data.counts );
@@ -107,7 +107,7 @@
 	} );
 
 	function refreshCounts() {
-		post( 'cwaa_queue_status' ).done( function ( res ) {
+		post( 'nxwa_queue_status' ).done( function ( res ) {
 			if ( res && res.success ) {
 				updateCounts( res.data.counts );
 			}
@@ -116,14 +116,14 @@
 
 	/* ---- Inventory: convert / cleanup ---- */
 
-	$( document ).on( 'click', '.cwaa-convert-one', function () {
+	$( document ).on( 'click', '.nxwa-convert-one', function () {
 		var $row = $( this ).closest( 'tr' );
 		var id = $row.data( 'id' );
 		var $btn = $( this ).prop( 'disabled', true ).text( S.working );
-		post( 'cwaa_convert_one', { attachment_id: id } )
+		post( 'nxwa_convert_one', { attachment_id: id } )
 			.done( function ( res ) {
 				if ( res && res.success ) {
-					$row.find( '.cwaa-conv-cell' ).html( '<span class="cwaa-badge cwaa-badge-ok">Converted</span>' );
+					$row.find( '.nxwa-conv-cell' ).html( '<span class="nxwa-badge nxwa-badge-ok">Converted</span>' );
 				} else {
 					window.alert( ( res && res.data && res.data.message ) || S.error );
 				}
@@ -133,15 +133,15 @@
 			} );
 	} );
 
-	$( document ).on( 'click', '.cwaa-cleanup', function () {
+	$( document ).on( 'click', '.nxwa-cleanup', function () {
 		if ( ! window.confirm( S.confirmCleanup ) ) {
 			return;
 		}
 		var $row = $( this ).closest( 'tr' );
 		var id = $row.data( 'id' );
-		post( 'cwaa_cleanup', { attachment_id: id } ).done( function ( res ) {
+		post( 'nxwa_cleanup', { attachment_id: id } ).done( function ( res ) {
 			if ( res && res.success ) {
-				$row.find( '.cwaa-conv-cell' ).html( '<span class="cwaa-badge cwaa-badge-neutral">Not processed</span>' );
+				$row.find( '.nxwa-conv-cell' ).html( '<span class="nxwa-badge nxwa-badge-neutral">Not processed</span>' );
 			} else {
 				window.alert( ( res && res.data && res.data.message ) || S.error );
 			}
@@ -150,12 +150,12 @@
 
 	/* ---- Auditor: alt editing ---- */
 
-	$( document ).on( 'click', '.cwaa-save-alt', function () {
+	$( document ).on( 'click', '.nxwa-save-alt', function () {
 		var $row = $( this ).closest( 'tr' );
 		var id = $row.data( 'id' );
-		var alt = $row.find( '.cwaa-alt-input' ).val();
+		var alt = $row.find( '.nxwa-alt-input' ).val();
 		var $btn = $( this ).prop( 'disabled', true ).text( S.working );
-		post( 'cwaa_update_alt', { attachment_id: id, alt: alt } )
+		post( 'nxwa_update_alt', { attachment_id: id, alt: alt } )
 			.done( function ( res ) {
 				$btn.text( res && res.success ? ( S.done || 'Done' ) : S.error );
 			} )
@@ -166,11 +166,11 @@
 			} );
 	} );
 
-	$( document ).on( 'click', '.cwaa-review', function () {
+	$( document ).on( 'click', '.nxwa-review', function () {
 		var $row = $( this ).closest( 'tr' );
 		var id = $row.data( 'id' );
 		var state = $( this ).data( 'state' );
-		post( 'cwaa_set_review', { attachment_id: id, state: state } ).done( function ( res ) {
+		post( 'nxwa_set_review', { attachment_id: id, state: state } ).done( function ( res ) {
 			if ( res && res.success ) {
 				$row.css( 'opacity', 'excluded' === state ? 0.55 : 1 );
 			}
@@ -178,13 +178,13 @@
 	} );
 
 	/* Check-all */
-	$( document ).on( 'change', '#cwaa-check-all', function () {
-		$( '.cwaa-row-check' ).prop( 'checked', $( this ).prop( 'checked' ) );
+	$( document ).on( 'change', '#nxwa-check-all', function () {
+		$( '.nxwa-row-check' ).prop( 'checked', $( this ).prop( 'checked' ) );
 	} );
 
 	/* Bulk apply */
-	$( '#cwaa-bulk-apply' ).on( 'click', function () {
-		var ids = $( '.cwaa-row-check:checked' ).map( function () {
+	$( '#nxwa-bulk-apply' ).on( 'click', function () {
+		var ids = $( '.nxwa-row-check:checked' ).map( function () {
 			return $( this ).val();
 		} ).get();
 		if ( ! ids.length ) {
@@ -194,8 +194,8 @@
 		if ( ! window.confirm( S.confirmBulk ) ) {
 			return;
 		}
-		var alt = $( '#cwaa-bulk-alt' ).val();
-		post( 'cwaa_bulk_alt', { ids: ids, alt: alt } ).done( function ( res ) {
+		var alt = $( '#nxwa-bulk-alt' ).val();
+		post( 'nxwa_bulk_alt', { ids: ids, alt: alt } ).done( function ( res ) {
 			if ( res && res.success ) {
 				window.location.reload();
 			} else {
@@ -205,14 +205,14 @@
 	} );
 
 	/* Export CSV */
-	$( '#cwaa-export' ).on( 'click', function () {
-		post( 'cwaa_export_audit' ).done( function ( res ) {
+	$( '#nxwa-export' ).on( 'click', function () {
+		post( 'nxwa_export_audit' ).done( function ( res ) {
 			if ( res && res.success && res.data.csv ) {
 				var blob = new Blob( [ res.data.csv ], { type: 'text/csv' } );
 				var url = window.URL.createObjectURL( blob );
 				var a = document.createElement( 'a' );
 				a.href = url;
-				a.download = 'cwaa-alt-audit.csv';
+				a.download = 'nxwa-alt-audit.csv';
 				document.body.appendChild( a );
 				a.click();
 				document.body.removeChild( a );
@@ -222,20 +222,20 @@
 	} );
 
 	/* ---- Activity: clear log ---- */
-	$( '#cwaa-clear-log' ).on( 'click', function () {
+	$( '#nxwa-clear-log' ).on( 'click', function () {
 		if ( ! window.confirm( 'Clear all activity log entries?' ) ) {
 			return;
 		}
-		post( 'cwaa_clear_log' ).done( function () {
+		post( 'nxwa_clear_log' ).done( function () {
 			window.location.reload();
 		} );
 	} );
 
 	/* ---- Settings: rollback delivery ---- */
-	$( '#cwaa-rollback-delivery' ).on( 'click', function () {
-		post( 'cwaa_disable_delivery' ).done( function ( res ) {
+	$( '#nxwa-rollback-delivery' ).on( 'click', function () {
+		post( 'nxwa_disable_delivery' ).done( function ( res ) {
 			if ( res && res.success ) {
-				$( '#cwaa-delivery' ).val( 'off' );
+				$( '#nxwa-delivery' ).val( 'off' );
 				window.alert( res.data.message );
 			}
 		} );

@@ -2,24 +2,24 @@
 /**
  * Alt-text auditor integration tests.
  *
- * @package Clean_WebP_Alt_Auditor
+ * @package Nexcode_WebP_Alt_Auditor
  */
 
 /**
- * @covers CWAA_Alt_Auditor
+ * @covers NXWA_Alt_Auditor
  */
-class CWAA_Test_Alt_Auditor extends WP_UnitTestCase {
+class NXWA_Test_Alt_Auditor extends WP_UnitTestCase {
 
 	/**
 	 * Auditor.
 	 *
-	 * @var CWAA_Alt_Auditor
+	 * @var NXWA_Alt_Auditor
 	 */
 	private $auditor;
 
 	public function set_up() {
 		parent::set_up();
-		$this->auditor = new CWAA_Alt_Auditor( new CWAA_Settings(), new CWAA_Activity_Log() );
+		$this->auditor = new NXWA_Alt_Auditor( new NXWA_Settings(), new NXWA_Activity_Log() );
 	}
 
 	public function test_update_alt_persists_value() {
@@ -32,7 +32,7 @@ class CWAA_Test_Alt_Auditor extends WP_UnitTestCase {
 		$id = self::factory()->attachment->create();
 		$this->auditor->update_alt( $id, '' );
 		$detail = $this->auditor->get_detail( $id );
-		$this->assertSame( CWAA_Alt_Review_Rules::EMPTY_T, $detail['status'] );
+		$this->assertSame( NXWA_Alt_Review_Rules::EMPTY_T, $detail['status'] );
 	}
 
 	public function test_invalid_attachment_id_rejected() {

@@ -14,10 +14,15 @@
 - **Imagick:** not installed — the Imagick code path is lint-clean but untested
   here.
 
+## Verified on a live WordPress install (1.0.2)
+
+- WordPress 7.2, PHP 8.3, `WP_DEBUG` on: activation with no notices,
+  `dbDelta` table creation, WP-Cron batch processing end to end,
+  deactivation and uninstall cleanup, all seven admin screens, and
+  Plugin Check (no errors or warnings).
+
 ## Not yet verified (needs a live site / CI)
 
-- Activation, `dbDelta` table creation, and migrations.
-- WP-Cron batch processing end to end.
 - Frontend `<picture>` delivery output across themes.
 - Multisite behavior (capability checks use `manage_options`; network-level
   nuances untested).

@@ -1,8 +1,8 @@
 <?php
 /**
- * Conversion job queue backed by the cwaa_jobs table.
+ * Conversion job queue backed by the nxwa_jobs table.
  *
- * @package Clean_WebP_Alt_Auditor
+ * @package Nexcode_WebP_Alt_Auditor
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Manages queued conversion jobs. One row per attachment (unique key) prevents
  * duplicate jobs. Statuses: queued, processing, converted, failed, interrupted.
  */
-class CWAA_Conversion_Queue {
+class NXWA_Conversion_Queue {
 
 	/**
 	 * Table name.
@@ -22,7 +22,7 @@ class CWAA_Conversion_Queue {
 	 */
 	private function table() {
 		global $wpdb;
-		return $wpdb->prefix . 'cwaa_jobs';
+		return $wpdb->prefix . 'nxwa_jobs';
 	}
 
 	/**
@@ -38,23 +38,46 @@ class CWAA_Conversion_Queue {
 			return false;
 		}
 
-		$now   = current_time( 'mysql', true );
-		$table = $this->table();
+		$now = current_time( 'mysql', true );
 
 		// Insert or reset an existing row to queued.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin-owned queue table; live state, must not be cached.
 		$result = $wpdb->query(
 			$wpdb->prepare(
-				"INSERT INTO {$table} (attachment_id, status, attempts, created_at, updated_at)
+				"INSERT INTO %i (attachment_id, status, attempts, created_at, updated_at)
 				 VALUES (%d, 'queued', 0, %s, %s)
 				 ON DUPLICATE KEY UPDATE status = 'queued', message = '', updated_at = VALUES(updated_at)",
+				$this->table(),
 				$attachment_id,
 				$now,
 				$now
 			)
 		);
 
-		return false !== $result;
+		if ( false === $result ) {
+			return false;
+		}
+
+		/**
+		 * Fires after an attachment is queued for conversion.
+		 *
+		 * @param int $attachment_id Attachment ID.
+		 */
+		do_action( 'nxwa_job_enqueued', $attachment_id );
+
+		return true;
+	}
+
+	/**
+	 * Whether queued (or interrupted processing) jobs remain.
+	 *
+	 * @return bool
+	 */
+	public function has_pending() {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin-owned queue table; live state, must not be cached.
+		$found = $wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM %i WHERE status IN (%s, %s) LIMIT 1', $this->table(), 'queued', 'processing' ) );
+		return null !== $found;
 	}
 
 	/**
@@ -85,24 +108,29 @@ class CWAA_Conversion_Queue {
 		$table = $this->table();
 		$now   = current_time( 'mysql', true );
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-		$ids = $wpdb->get_col(
-			$wpdb->prepare( "SELECT attachment_id FROM {$table} WHERE status = 'queued' ORDER BY id ASC LIMIT %d", $limit )
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin-owned queue table; live state, must not be cached.
+		$candidates = $wpdb->get_col(
+			$wpdb->prepare( 'SELECT attachment_id FROM %i WHERE status = %s ORDER BY id ASC LIMIT %d', $table, 'queued', $limit )
 		);
 
-		$ids = array_map( 'intval', (array) $ids );
-		if ( empty( $ids ) ) {
-			return array();
+		// Claim each row only if it is still queued, so two overlapping workers
+		// can never process the same attachment.
+		$ids = array();
+		foreach ( array_map( 'intval', (array) $candidates ) as $id ) {
+			$claimed = $wpdb->query(
+				$wpdb->prepare(
+					'UPDATE %i SET status = %s, attempts = attempts + 1, updated_at = %s WHERE attachment_id = %d AND status = %s',
+					$table,
+					'processing',
+					$now,
+					$id,
+					'queued'
+				)
+			);
+			if ( 1 === (int) $claimed ) {
+				$ids[] = $id;
+			}
 		}
-
-		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-		$params       = array_merge( array( $now ), $ids );
-		$wpdb->query(
-			$wpdb->prepare(
-				"UPDATE {$table} SET status = 'processing', attempts = attempts + 1, updated_at = %s WHERE attachment_id IN ({$placeholders})",
-				$params
-			)
-		);
 		// phpcs:enable
 
 		return $ids;
@@ -152,9 +180,8 @@ class CWAA_Conversion_Queue {
 	 */
 	public function cancel_pending() {
 		global $wpdb;
-		$table = $this->table();
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-		return (int) $wpdb->query( "DELETE FROM {$table} WHERE status IN ('queued','processing')" );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin-owned queue table; live state, must not be cached.
+		return (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE status IN (%s, %s)', $this->table(), 'queued', 'processing' ) );
 	}
 
 	/**
@@ -164,10 +191,9 @@ class CWAA_Conversion_Queue {
 	 */
 	public function recover_stale() {
 		global $wpdb;
-		$table  = $this->table();
 		$cutoff = gmdate( 'Y-m-d H:i:s', time() - ( 10 * MINUTE_IN_SECONDS ) );
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-		return (int) $wpdb->query( $wpdb->prepare( "UPDATE {$table} SET status = 'queued' WHERE status = 'processing' AND updated_at < %s", $cutoff ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin-owned queue table; live state, must not be cached.
+		return (int) $wpdb->query( $wpdb->prepare( 'UPDATE %i SET status = %s WHERE status = %s AND updated_at < %s', $this->table(), 'queued', 'processing', $cutoff ) );
 	}
 
 	/**
@@ -177,10 +203,9 @@ class CWAA_Conversion_Queue {
 	 */
 	public function status_counts() {
 		global $wpdb;
-		$table = $this->table();
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-		$rows  = $wpdb->get_results( "SELECT status, COUNT(*) AS n FROM {$table} GROUP BY status", ARRAY_A );
-		$out   = array();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin-owned queue table; live state, must not be cached.
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT status, COUNT(*) AS n FROM %i GROUP BY status', $this->table() ), ARRAY_A );
+		$out  = array();
 		foreach ( (array) $rows as $row ) {
 			$out[ $row['status'] ] = (int) $row['n'];
 		}
@@ -195,9 +220,8 @@ class CWAA_Conversion_Queue {
 	 */
 	public function recent( $limit = 20 ) {
 		global $wpdb;
-		$table = $this->table();
 		$limit = max( 1, min( 100, absint( $limit ) ) );
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} ORDER BY updated_at DESC LIMIT %d", $limit ), ARRAY_A );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin-owned queue table; live state, must not be cached.
+		return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY updated_at DESC LIMIT %d', $this->table(), $limit ), ARRAY_A );
 	}
 }

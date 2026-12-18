@@ -2,7 +2,7 @@
 /**
  * Admin page renderers. Gathers real data and includes view partials.
  *
- * @package Clean_WebP_Alt_Auditor
+ * @package Nexcode_WebP_Alt_Auditor
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -13,21 +13,21 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Builds the data context for each of the seven admin screens and renders the
  * corresponding view. All output escaping happens inside the view partials.
  */
-class CWAA_Admin_Pages {
+class NXWA_Admin_Pages {
 
 	/**
 	 * Plugin container.
 	 *
-	 * @var CWAA_Plugin
+	 * @var NXWA_Plugin
 	 */
 	private $plugin;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param CWAA_Plugin $plugin Plugin.
+	 * @param NXWA_Plugin $plugin Plugin.
 	 */
-	public function __construct( CWAA_Plugin $plugin ) {
+	public function __construct( NXWA_Plugin $plugin ) {
 		$this->plugin = $plugin;
 	}
 
@@ -38,11 +38,11 @@ class CWAA_Admin_Pages {
 	 * @param array  $data Data available to the view as $data.
 	 * @return void
 	 */
-	private function view( $view, $data = array() ) {
-		if ( ! current_user_can( CWAA_Capabilities::REQUIRED_CAP ) ) {
-			wp_die( esc_html__( 'You do not have permission to access this page.', 'clean-webp-alt-auditor' ) );
+	private function view( $view, $data = array() ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- $data is read by the included view.
+		if ( ! current_user_can( NXWA_Capabilities::REQUIRED_CAP ) ) {
+			wp_die( esc_html__( 'You do not have permission to access this page.', 'nexcode-webp-alt-auditor' ) );
 		}
-		$file = CWAA_PLUGIN_DIR . 'admin/views/' . $view . '.php';
+		$file = NXWA_PLUGIN_DIR . 'admin/views/' . $view . '.php';
 		if ( is_readable( $file ) ) {
 			include $file;
 		}
@@ -54,11 +54,11 @@ class CWAA_Admin_Pages {
 	 * @return void
 	 */
 	public function render_overview() {
-		$report  = $this->plugin->capabilities->report();
-		$queue   = $this->plugin->queue->status_counts();
-		$audit   = $this->plugin->auditor->summary();
-		$repo    = new CWAA_Attachment_Repository();
-		$recent  = $this->plugin->activity_log->query( array( 'per_page' => 8 ) );
+		$report = $this->plugin->capabilities->report();
+		$queue  = $this->plugin->queue->status_counts();
+		$audit  = $this->plugin->auditor->summary();
+		$repo   = new NXWA_Attachment_Repository();
+		$recent = $this->plugin->activity_log->query( array( 'per_page' => 8 ) );
 
 		$this->view(
 			'overview',
@@ -67,6 +67,7 @@ class CWAA_Admin_Pages {
 				'queue'        => $queue,
 				'audit'        => $audit,
 				'total_images' => $repo->count_images(),
+				'converted'    => $repo->count_by_conversion_status( 'converted' ),
 				'recent'       => $recent['items'],
 				'delivery'     => $this->plugin->settings->get( 'delivery_mode', 'off' ),
 				'auto'         => (bool) $this->plugin->settings->get( 'auto_convert', true ),
@@ -97,7 +98,7 @@ class CWAA_Admin_Pages {
 	 * @return void
 	 */
 	public function render_auditor() {
-		$repo       = new CWAA_Attachment_Repository();
+		$repo       = new NXWA_Attachment_Repository();
 		$paged      = max( 1, isset( $_GET['paged'] ) ? absint( $_GET['paged'] ) : 1 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$search     = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$alt_status = isset( $_GET['alt'] ) ? sanitize_key( wp_unslash( $_GET['alt'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -132,10 +133,10 @@ class CWAA_Admin_Pages {
 	 * @return void
 	 */
 	public function render_inventory() {
-		$repo    = new CWAA_Attachment_Repository();
-		$paged   = max( 1, isset( $_GET['paged'] ) ? absint( $_GET['paged'] ) : 1 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$search  = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$conv    = isset( $_GET['conv'] ) ? sanitize_key( wp_unslash( $_GET['conv'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$repo   = new NXWA_Attachment_Repository();
+		$paged  = max( 1, isset( $_GET['paged'] ) ? absint( $_GET['paged'] ) : 1 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$search = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$conv   = isset( $_GET['conv'] ) ? sanitize_key( wp_unslash( $_GET['conv'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 		$results = $repo->query(
 			array(
@@ -210,7 +211,7 @@ class CWAA_Admin_Pages {
 	 * @return void
 	 */
 	public function render_diagnostics() {
-		$diagnostics = new CWAA_Diagnostics( $this->plugin->capabilities );
+		$diagnostics = new NXWA_Diagnostics( $this->plugin->capabilities );
 		$this->view(
 			'diagnostics',
 			array(
@@ -227,11 +228,11 @@ class CWAA_Admin_Pages {
 	 * @return void
 	 */
 	public static function header( $title, $subtitle = '' ) {
-		echo '<div class="cwaa-header">';
-		echo '<div class="cwaa-header-text">';
+		echo '<div class="nxwa-header">';
+		echo '<div class="nxwa-header-text">';
 		echo '<h1>' . esc_html( $title ) . '</h1>';
 		if ( '' !== $subtitle ) {
-			echo '<p class="cwaa-subtitle">' . esc_html( $subtitle ) . '</p>';
+			echo '<p class="nxwa-subtitle">' . esc_html( $subtitle ) . '</p>';
 		}
 		echo '</div></div>';
 	}
@@ -243,20 +244,20 @@ class CWAA_Admin_Pages {
 	 * @return string
 	 */
 	public static function badge( $status ) {
-		$map = array(
-			'converted'     => array( 'ok', __( 'Converted', 'clean-webp-alt-auditor' ) ),
-			'not_processed' => array( 'neutral', __( 'Not processed', 'clean-webp-alt-auditor' ) ),
-			'queued'        => array( 'info', __( 'Queued', 'clean-webp-alt-auditor' ) ),
-			'processing'    => array( 'info', __( 'Processing', 'clean-webp-alt-auditor' ) ),
-			'failed'        => array( 'error', __( 'Failed', 'clean-webp-alt-auditor' ) ),
-			'unsupported'   => array( 'neutral', __( 'Unsupported', 'clean-webp-alt-auditor' ) ),
-			'skipped'       => array( 'warn', __( 'Skipped', 'clean-webp-alt-auditor' ) ),
-			'missing'       => array( 'error', __( 'Missing alt', 'clean-webp-alt-auditor' ) ),
-			'empty'         => array( 'warn', __( 'Empty alt', 'clean-webp-alt-auditor' ) ),
-			'present'       => array( 'ok', __( 'Alt present', 'clean-webp-alt-auditor' ) ),
-			'needs_review'  => array( 'warn', __( 'Needs review', 'clean-webp-alt-auditor' ) ),
+		$map   = array(
+			'converted'     => array( 'ok', __( 'Converted', 'nexcode-webp-alt-auditor' ) ),
+			'not_processed' => array( 'neutral', __( 'Not processed', 'nexcode-webp-alt-auditor' ) ),
+			'queued'        => array( 'info', __( 'Queued', 'nexcode-webp-alt-auditor' ) ),
+			'processing'    => array( 'info', __( 'Processing', 'nexcode-webp-alt-auditor' ) ),
+			'failed'        => array( 'error', __( 'Failed', 'nexcode-webp-alt-auditor' ) ),
+			'unsupported'   => array( 'neutral', __( 'Unsupported', 'nexcode-webp-alt-auditor' ) ),
+			'skipped'       => array( 'warn', __( 'Skipped', 'nexcode-webp-alt-auditor' ) ),
+			'missing'       => array( 'error', __( 'Missing alt', 'nexcode-webp-alt-auditor' ) ),
+			'empty'         => array( 'warn', __( 'Empty alt', 'nexcode-webp-alt-auditor' ) ),
+			'present'       => array( 'ok', __( 'Alt present', 'nexcode-webp-alt-auditor' ) ),
+			'needs_review'  => array( 'warn', __( 'Needs review', 'nexcode-webp-alt-auditor' ) ),
 		);
 		$entry = isset( $map[ $status ] ) ? $map[ $status ] : array( 'neutral', $status );
-		return '<span class="cwaa-badge cwaa-badge-' . esc_attr( $entry[0] ) . '">' . esc_html( $entry[1] ) . '</span>';
+		return '<span class="nxwa-badge nxwa-badge-' . esc_attr( $entry[0] ) . '">' . esc_html( $entry[1] ) . '</span>';
 	}
 }

@@ -2,7 +2,7 @@
 /**
  * Alt-text auditor over Media Library attachments.
  *
- * @package Clean_WebP_Alt_Auditor
+ * @package Nexcode_WebP_Alt_Auditor
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -14,14 +14,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  * status across the library.
  *
  * Review/exclusion state is stored in a single plugin-owned post meta key
- * (`_cwaa_alt_review`) rather than a custom table.
+ * (`_nxwa_alt_review`) rather than a custom table.
  */
-class CWAA_Alt_Auditor {
+class NXWA_Alt_Auditor {
 
 	/**
 	 * Meta key for persistent review/exclusion state.
 	 */
-	const REVIEW_META = '_cwaa_alt_review';
+	const REVIEW_META = '_nxwa_alt_review';
 
 	/**
 	 * WordPress core alt meta key.
@@ -31,24 +31,24 @@ class CWAA_Alt_Auditor {
 	/**
 	 * Settings.
 	 *
-	 * @var CWAA_Settings
+	 * @var NXWA_Settings
 	 */
 	private $settings;
 
 	/**
 	 * Activity log.
 	 *
-	 * @var CWAA_Activity_Log
+	 * @var NXWA_Activity_Log
 	 */
 	private $log;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param CWAA_Settings     $settings Settings.
-	 * @param CWAA_Activity_Log $log      Activity log.
+	 * @param NXWA_Settings     $settings Settings.
+	 * @param NXWA_Activity_Log $log      Activity log.
 	 */
-	public function __construct( CWAA_Settings $settings, CWAA_Activity_Log $log ) {
+	public function __construct( NXWA_Settings $settings, NXWA_Activity_Log $log ) {
 		$this->settings = $settings;
 		$this->log      = $log;
 	}
@@ -62,19 +62,19 @@ class CWAA_Alt_Auditor {
 	public function get_detail( $attachment_id ) {
 		$attachment_id = (int) $attachment_id;
 		if ( 'attachment' !== get_post_type( $attachment_id ) ) {
-			return new WP_Error( 'cwaa_not_attachment', __( 'Invalid attachment.', 'clean-webp-alt-auditor' ) );
+			return new WP_Error( 'nxwa_not_attachment', __( 'Invalid attachment.', 'nexcode-webp-alt-auditor' ) );
 		}
 
 		$exists   = metadata_exists( 'post', $attachment_id, self::ALT_META );
 		$alt      = (string) get_post_meta( $attachment_id, self::ALT_META, true );
 		$file     = get_attached_file( $attachment_id );
 		$filename = $file ? wp_basename( $file ) : '';
-		$status   = CWAA_Alt_Review_Rules::classify( $exists, $alt );
+		$status   = NXWA_Alt_Review_Rules::classify( $exists, $alt );
 		$review   = get_post_meta( $attachment_id, self::REVIEW_META, true );
 
 		$flags = array();
-		if ( $this->settings->get( 'review_heuristics', true ) && CWAA_Alt_Review_Rules::PRESENT === $status ) {
-			$flags = CWAA_Alt_Review_Rules::review_flags( $alt, $filename );
+		if ( $this->settings->get( 'review_heuristics', true ) && NXWA_Alt_Review_Rules::PRESENT === $status ) {
+			$flags = NXWA_Alt_Review_Rules::review_flags( $alt, $filename );
 		}
 
 		return array(
@@ -97,7 +97,7 @@ class CWAA_Alt_Auditor {
 	public function update_alt( $attachment_id, $alt ) {
 		$attachment_id = (int) $attachment_id;
 		if ( 'attachment' !== get_post_type( $attachment_id ) ) {
-			return new WP_Error( 'cwaa_not_attachment', __( 'Invalid attachment.', 'clean-webp-alt-auditor' ) );
+			return new WP_Error( 'nxwa_not_attachment', __( 'Invalid attachment.', 'nexcode-webp-alt-auditor' ) );
 		}
 
 		// Alt text is plain text; sanitize but preserve an intentional empty string.
@@ -108,7 +108,7 @@ class CWAA_Alt_Auditor {
 			'alt_update',
 			sprintf( 'Alt text updated for attachment #%d.', $attachment_id ),
 			$attachment_id,
-			CWAA_Activity_Log::INFO
+			NXWA_Activity_Log::INFO
 		);
 
 		return true;
@@ -124,7 +124,7 @@ class CWAA_Alt_Auditor {
 	public function set_review_state( $attachment_id, $state ) {
 		$attachment_id = (int) $attachment_id;
 		if ( 'attachment' !== get_post_type( $attachment_id ) ) {
-			return new WP_Error( 'cwaa_not_attachment', __( 'Invalid attachment.', 'clean-webp-alt-auditor' ) );
+			return new WP_Error( 'nxwa_not_attachment', __( 'Invalid attachment.', 'nexcode-webp-alt-auditor' ) );
 		}
 
 		$state = sanitize_key( $state );
@@ -133,7 +133,7 @@ class CWAA_Alt_Auditor {
 		} elseif ( in_array( $state, array( 'reviewed', 'excluded' ), true ) ) {
 			update_post_meta( $attachment_id, self::REVIEW_META, $state );
 		} else {
-			return new WP_Error( 'cwaa_bad_state', __( 'Invalid review state.', 'clean-webp-alt-auditor' ) );
+			return new WP_Error( 'nxwa_bad_state', __( 'Invalid review state.', 'nexcode-webp-alt-auditor' ) );
 		}
 
 		$this->log->log( 'alt_review', sprintf( 'Review state set to "%s" for #%d.', $state ? $state : 'cleared', $attachment_id ), $attachment_id );
@@ -146,7 +146,7 @@ class CWAA_Alt_Auditor {
 	 * @return array<string,int>
 	 */
 	public function summary() {
-		$mimes = CWAA_Attachment_Repository::convertible_mimes();
+		$mimes = NXWA_Attachment_Repository::convertible_mimes();
 
 		$present = $this->count(
 			array(
@@ -214,7 +214,7 @@ class CWAA_Alt_Auditor {
 	 * @return array<int,array<string,string>>
 	 */
 	public function export_rows( $limit = 1000 ) {
-		$repo = new CWAA_Attachment_Repository();
+		$repo = new NXWA_Attachment_Repository();
 		$data = $repo->query(
 			array(
 				'per_page' => max( 1, min( 5000, absint( $limit ) ) ),

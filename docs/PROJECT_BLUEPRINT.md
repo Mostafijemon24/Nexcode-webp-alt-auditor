@@ -1,4 +1,4 @@
-# Project Blueprint — Clean WebP & Alt Auditor
+# Project Blueprint — Nexcode WebP & Alt Auditor
 
 This document is the living source of truth for scope, decisions, and status. It
 is kept synchronized with the implementation.
@@ -26,11 +26,11 @@ guarantees.
 | Derivative naming | `source.ext` → `source.ext.webp` alongside the source (collision-resistant, unambiguous mapping). |
 | Conversion engine | Imagick preferred when WebP-capable, else GD; conversion disabled if neither supports WebP. |
 | On-upload conversion | Synchronous but guarded (recursion lock, try/catch) in `wp_generate_attachment_metadata`; never breaks the upload. |
-| Existing library | Enqueued to a `cwaa_jobs` table, processed by a cron worker in bounded batches. |
+| Existing library | Enqueued to a `nxwa_jobs` table, processed by a cron worker in bounded batches. |
 | Delivery | Off by default; `picture` (safe) and `rewrite` (experimental) modes; fully reversible. |
 | Alt classification | Missing (no meta key) ≠ empty (`''`) ≠ present; heuristics are suggestions only. |
 | External deps | None required at runtime. |
-| Data model | Two small custom tables (`cwaa_jobs`, `cwaa_activity`) + attachment post meta + one options row. |
+| Data model | Two small custom tables (`nxwa_jobs`, `nxwa_activity`) + attachment post meta + one options row. |
 
 ## 3. Architecture summary
 
@@ -58,7 +58,7 @@ verified in this environment · ⛔ not implemented · 🚫 blocked by environme
 
 | Area | Status | Notes |
 | --- | --- | --- |
-| Plugin bootstrap, activation, migrations | 🟡 | Lint-clean; needs a live WP to verify activation/dbDelta. |
+| Plugin bootstrap, activation, migrations | ✅ | Verified on WordPress 7.2 with WP_DEBUG: clean activation, tables created, Plugin Check passes. |
 | Settings + server-side validation | ✅ | Logic verified; sanitize covered by PHPUnit (needs WP suite to run). |
 | Capability detection | ✅ | Verified: this host = GD + WebP, no Imagick. |
 | Image validation | 🟡 | Lint-clean; PHPUnit covers MIME/dimension checks. |

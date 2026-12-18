@@ -2,7 +2,7 @@
 /**
  * Main plugin orchestrator.
  *
- * @package Clean_WebP_Alt_Auditor
+ * @package Nexcode_WebP_Alt_Auditor
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -16,75 +16,75 @@ if ( ! defined( 'ABSPATH' ) ) {
  * as independent subsystems so each can be enabled, tested, and reasoned about
  * on its own (see docs/ARCHITECTURE.md).
  */
-final class CWAA_Plugin {
+final class NXWA_Plugin {
 
 	/**
 	 * Singleton instance.
 	 *
-	 * @var CWAA_Plugin|null
+	 * @var NXWA_Plugin|null
 	 */
 	private static $instance = null;
 
 	/**
 	 * Settings service.
 	 *
-	 * @var CWAA_Settings
+	 * @var NXWA_Settings
 	 */
 	public $settings;
 
 	/**
 	 * Server capability detector.
 	 *
-	 * @var CWAA_Capabilities
+	 * @var NXWA_Capabilities
 	 */
 	public $capabilities;
 
 	/**
 	 * Activity log service.
 	 *
-	 * @var CWAA_Activity_Log
+	 * @var NXWA_Activity_Log
 	 */
 	public $activity_log;
 
 	/**
 	 * WebP converter.
 	 *
-	 * @var CWAA_WebP_Converter
+	 * @var NXWA_WebP_Converter
 	 */
 	public $converter;
 
 	/**
 	 * Conversion queue.
 	 *
-	 * @var CWAA_Conversion_Queue
+	 * @var NXWA_Conversion_Queue
 	 */
 	public $queue;
 
 	/**
 	 * Background worker.
 	 *
-	 * @var CWAA_Conversion_Worker
+	 * @var NXWA_Conversion_Worker
 	 */
 	public $worker;
 
 	/**
 	 * Frontend delivery.
 	 *
-	 * @var CWAA_WebP_Delivery
+	 * @var NXWA_WebP_Delivery
 	 */
 	public $delivery;
 
 	/**
 	 * Alt-text auditor.
 	 *
-	 * @var CWAA_Alt_Auditor
+	 * @var NXWA_Alt_Auditor
 	 */
 	public $auditor;
 
 	/**
 	 * Admin controller.
 	 *
-	 * @var CWAA_Admin|null
+	 * @var NXWA_Admin|null
 	 */
 	public $admin = null;
 
@@ -98,7 +98,7 @@ final class CWAA_Plugin {
 	/**
 	 * Retrieve the singleton instance.
 	 *
-	 * @return CWAA_Plugin
+	 * @return NXWA_Plugin
 	 */
 	public static function instance() {
 		if ( null === self::$instance ) {
@@ -111,14 +111,14 @@ final class CWAA_Plugin {
 	 * Build subsystems. Construction has no side effects on WordPress state.
 	 */
 	private function __construct() {
-		$this->settings     = new CWAA_Settings();
-		$this->capabilities = new CWAA_Capabilities();
-		$this->activity_log = new CWAA_Activity_Log();
-		$this->converter    = new CWAA_WebP_Converter( $this->settings, $this->capabilities, $this->activity_log );
-		$this->queue        = new CWAA_Conversion_Queue();
-		$this->worker       = new CWAA_Conversion_Worker( $this->queue, $this->converter, $this->settings, $this->activity_log );
-		$this->delivery     = new CWAA_WebP_Delivery( $this->settings );
-		$this->auditor      = new CWAA_Alt_Auditor( $this->settings, $this->activity_log );
+		$this->settings     = new NXWA_Settings();
+		$this->capabilities = new NXWA_Capabilities();
+		$this->activity_log = new NXWA_Activity_Log();
+		$this->converter    = new NXWA_WebP_Converter( $this->settings, $this->capabilities, $this->activity_log );
+		$this->queue        = new NXWA_Conversion_Queue();
+		$this->worker       = new NXWA_Conversion_Worker( $this->queue, $this->converter, $this->settings, $this->activity_log );
+		$this->delivery     = new NXWA_WebP_Delivery( $this->settings );
+		$this->auditor      = new NXWA_Alt_Auditor( $this->settings, $this->activity_log );
 	}
 
 	/**
@@ -132,10 +132,8 @@ final class CWAA_Plugin {
 		}
 		$this->booted = true;
 
-		load_plugin_textdomain( 'clean-webp-alt-auditor', false, dirname( CWAA_PLUGIN_BASENAME ) . '/languages' );
-
 		// Run deferred migrations if the stored DB version is behind.
-		add_action( 'admin_init', array( 'CWAA_Activator', 'maybe_upgrade' ) );
+		add_action( 'admin_init', array( 'NXWA_Activator', 'maybe_upgrade' ) );
 
 		// Conversion subsystem.
 		$this->converter->register();
@@ -148,7 +146,7 @@ final class CWAA_Plugin {
 
 		// Admin UI.
 		if ( is_admin() ) {
-			$this->admin = new CWAA_Admin( $this );
+			$this->admin = new NXWA_Admin( $this );
 			$this->admin->register();
 		}
 	}

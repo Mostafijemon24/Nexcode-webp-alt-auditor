@@ -8,7 +8,7 @@ php tests/standalone.php
 
 Covers the WordPress-independent logic and the server's real WebP capability:
 
-- `CWAA_Alt_Review_Rules` classification (missing/empty/present) and heuristics.
+- `NXWA_Alt_Review_Rules` classification (missing/empty/present) and heuristics.
 - A GD WebP round-trip that encodes a transparent PNG and validates the output
   as `image/webp`.
 

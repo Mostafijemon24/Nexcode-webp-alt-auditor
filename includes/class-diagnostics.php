@@ -2,7 +2,7 @@
 /**
  * Environment diagnostics.
  *
- * @package Clean_WebP_Alt_Auditor
+ * @package Nexcode_WebP_Alt_Auditor
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -13,26 +13,26 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Runs real server/WordPress checks. Never exposes sensitive server paths or
  * secrets; messages are generic and actionable.
  */
-class CWAA_Diagnostics {
+class NXWA_Diagnostics {
 
-	const PASS       = 'pass';
-	const WARN       = 'warn';
-	const FAIL       = 'fail';
+	const PASS        = 'pass';
+	const WARN        = 'warn';
+	const FAIL        = 'fail';
 	const UNSUPPORTED = 'unsupported';
 
 	/**
 	 * Capabilities.
 	 *
-	 * @var CWAA_Capabilities
+	 * @var NXWA_Capabilities
 	 */
 	private $capabilities;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param CWAA_Capabilities $capabilities Capabilities.
+	 * @param NXWA_Capabilities $capabilities Capabilities.
 	 */
-	public function __construct( CWAA_Capabilities $capabilities ) {
+	public function __construct( NXWA_Capabilities $capabilities ) {
 		$this->capabilities = $capabilities;
 	}
 
@@ -47,97 +47,97 @@ class CWAA_Diagnostics {
 
 		$checks[] = $this->check(
 			'wp_version',
-			__( 'WordPress version', 'clean-webp-alt-auditor' ),
-			version_compare( $report['wp_version'], CWAA_MIN_WP, '>=' ) ? self::PASS : self::WARN,
+			__( 'WordPress version', 'nexcode-webp-alt-auditor' ),
+			version_compare( $report['wp_version'], NXWA_MIN_WP, '>=' ) ? self::PASS : self::WARN,
 			$report['wp_version']
 		);
 
 		$checks[] = $this->check(
 			'php_version',
-			__( 'PHP version', 'clean-webp-alt-auditor' ),
-			version_compare( $report['php_version'], CWAA_MIN_PHP, '>=' ) ? self::PASS : self::FAIL,
+			__( 'PHP version', 'nexcode-webp-alt-auditor' ),
+			version_compare( $report['php_version'], NXWA_MIN_PHP, '>=' ) ? self::PASS : self::FAIL,
 			$report['php_version']
 		);
 
 		$checks[] = $this->check(
 			'plugin_version',
-			__( 'Plugin version', 'clean-webp-alt-auditor' ),
+			__( 'Plugin version', 'nexcode-webp-alt-auditor' ),
 			self::PASS,
-			CWAA_VERSION
+			NXWA_VERSION
 		);
 
 		$checks[] = $this->check(
 			'gd',
-			__( 'GD extension', 'clean-webp-alt-auditor' ),
+			__( 'GD extension', 'nexcode-webp-alt-auditor' ),
 			$report['gd_loaded'] ? self::PASS : self::WARN,
-			$report['gd_loaded'] ? __( 'Loaded', 'clean-webp-alt-auditor' ) : __( 'Not loaded', 'clean-webp-alt-auditor' )
+			$report['gd_loaded'] ? __( 'Loaded', 'nexcode-webp-alt-auditor' ) : __( 'Not loaded', 'nexcode-webp-alt-auditor' )
 		);
 
 		$checks[] = $this->check(
 			'gd_webp',
-			__( 'GD WebP encoding', 'clean-webp-alt-auditor' ),
+			__( 'GD WebP encoding', 'nexcode-webp-alt-auditor' ),
 			$report['gd_webp'] ? self::PASS : self::WARN,
-			$report['gd_webp'] ? __( 'Supported', 'clean-webp-alt-auditor' ) : __( 'Not supported', 'clean-webp-alt-auditor' )
+			$report['gd_webp'] ? __( 'Supported', 'nexcode-webp-alt-auditor' ) : __( 'Not supported', 'nexcode-webp-alt-auditor' )
 		);
 
 		$checks[] = $this->check(
 			'imagick',
-			__( 'Imagick extension', 'clean-webp-alt-auditor' ),
+			__( 'Imagick extension', 'nexcode-webp-alt-auditor' ),
 			$report['imagick_loaded'] ? self::PASS : self::UNSUPPORTED,
-			$report['imagick_loaded'] ? __( 'Loaded', 'clean-webp-alt-auditor' ) : __( 'Not loaded (optional)', 'clean-webp-alt-auditor' )
+			$report['imagick_loaded'] ? __( 'Loaded', 'nexcode-webp-alt-auditor' ) : __( 'Not loaded (optional)', 'nexcode-webp-alt-auditor' )
 		);
 
 		$checks[] = $this->check(
 			'imagick_webp',
-			__( 'Imagick WebP encoding', 'clean-webp-alt-auditor' ),
+			__( 'Imagick WebP encoding', 'nexcode-webp-alt-auditor' ),
 			$report['imagick_webp'] ? self::PASS : self::UNSUPPORTED,
-			$report['imagick_webp'] ? __( 'Supported', 'clean-webp-alt-auditor' ) : __( 'Not available', 'clean-webp-alt-auditor' )
+			$report['imagick_webp'] ? __( 'Supported', 'nexcode-webp-alt-auditor' ) : __( 'Not available', 'nexcode-webp-alt-auditor' )
 		);
 
 		$checks[] = $this->check(
 			'convert',
-			__( 'WebP conversion capability', 'clean-webp-alt-auditor' ),
+			__( 'WebP conversion capability', 'nexcode-webp-alt-auditor' ),
 			$report['can_convert'] ? self::PASS : self::FAIL,
 			$report['can_convert']
 				/* translators: %s: engine name. */
-				? sprintf( __( 'Available via %s', 'clean-webp-alt-auditor' ), $report['preferred_engine'] )
-				: __( 'No WebP-capable engine detected. Conversion is disabled.', 'clean-webp-alt-auditor' )
+				? sprintf( __( 'Available via %s', 'nexcode-webp-alt-auditor' ), $report['preferred_engine'] )
+				: __( 'No WebP-capable engine detected. Conversion is disabled.', 'nexcode-webp-alt-auditor' )
 		);
 
 		// Writable uploads directory.
-		$uploads   = wp_get_upload_dir();
-		$writable  = empty( $uploads['error'] ) && wp_is_writable( $uploads['basedir'] );
-		$checks[]  = $this->check(
+		$uploads  = wp_get_upload_dir();
+		$writable = empty( $uploads['error'] ) && wp_is_writable( $uploads['basedir'] );
+		$checks[] = $this->check(
 			'storage',
-			__( 'Uploads directory writable', 'clean-webp-alt-auditor' ),
+			__( 'Uploads directory writable', 'nexcode-webp-alt-auditor' ),
 			$writable ? self::PASS : self::FAIL,
-			$writable ? __( 'Writable', 'clean-webp-alt-auditor' ) : __( 'Not writable', 'clean-webp-alt-auditor' )
+			$writable ? __( 'Writable', 'nexcode-webp-alt-auditor' ) : __( 'Not writable', 'nexcode-webp-alt-auditor' )
 		);
 
 		// Required PHP functions.
-		$fns     = array( 'getimagesize' );
-		$missing = array_filter(
+		$fns      = array( 'getimagesize' );
+		$missing  = array_filter(
 			$fns,
-			static function ( $fn ) {
-				return ! function_exists( $fn );
+			static function ( $function_name ) {
+				return ! function_exists( $function_name );
 			}
 		);
 		$checks[] = $this->check(
 			'php_functions',
-			__( 'Required PHP functions', 'clean-webp-alt-auditor' ),
+			__( 'Required PHP functions', 'nexcode-webp-alt-auditor' ),
 			empty( $missing ) ? self::PASS : self::FAIL,
-			empty( $missing ) ? __( 'Available', 'clean-webp-alt-auditor' ) : implode( ', ', $missing )
+			empty( $missing ) ? __( 'Available', 'nexcode-webp-alt-auditor' ) : implode( ', ', $missing )
 		);
 
 		// WP-Cron status.
 		$cron_disabled = defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON;
 		$checks[]      = $this->check(
 			'cron',
-			__( 'WP-Cron', 'clean-webp-alt-auditor' ),
+			__( 'WP-Cron', 'nexcode-webp-alt-auditor' ),
 			$cron_disabled ? self::WARN : self::PASS,
 			$cron_disabled
-				? __( 'Disabled. Configure a real system cron for reliable batch processing.', 'clean-webp-alt-auditor' )
-				: __( 'Enabled (depends on site traffic unless a system cron is configured).', 'clean-webp-alt-auditor' )
+				? __( 'Disabled. Configure a real system cron for reliable batch processing.', 'nexcode-webp-alt-auditor' )
+				: __( 'Enabled (depends on site traffic unless a system cron is configured).', 'nexcode-webp-alt-auditor' )
 		);
 
 		return $checks;

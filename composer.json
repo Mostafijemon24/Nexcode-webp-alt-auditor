@@ -1,5 +1,5 @@
 {
-	"name": "mostafijemon/clean-webp-alt-auditor",
+	"name": "mostafijemon/nexcode-webp-alt-auditor",
 	"description": "Local WebP image converter and alternative-text auditor for WordPress.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",

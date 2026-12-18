@@ -2,7 +2,7 @@
 /**
  * Server image-processing capability detection.
  *
- * @package Clean_WebP_Alt_Auditor
+ * @package Nexcode_WebP_Alt_Auditor
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Principle: never advertise an unsupported option. The admin UI uses this
  * class to decide which conversion engines and formats are actually usable.
  */
-class CWAA_Capabilities {
+class NXWA_Capabilities {
 
 	/**
 	 * Required WordPress capability for all privileged plugin actions.
@@ -106,18 +106,18 @@ class CWAA_Capabilities {
 		}
 
 		$this->cache = array(
-			'php_version'          => PHP_VERSION,
-			'wp_version'           => get_bloginfo( 'version' ),
-			'gd_loaded'            => extension_loaded( 'gd' ),
-			'gd_webp'              => $this->gd_supports_webp(),
-			'imagick_loaded'       => class_exists( 'Imagick' ),
-			'imagick_webp'         => $this->imagick_supports_webp(),
-			'preferred_engine'     => $this->preferred_engine(),
-			'can_convert'          => $this->can_convert(),
-			'memory_limit'         => ini_get( 'memory_limit' ),
-			'max_execution_time'   => ini_get( 'max_execution_time' ),
-			'getimagesize'         => function_exists( 'getimagesize' ),
-			'finfo'                => class_exists( 'finfo' ),
+			'php_version'        => PHP_VERSION,
+			'wp_version'         => get_bloginfo( 'version' ),
+			'gd_loaded'          => extension_loaded( 'gd' ),
+			'gd_webp'            => $this->gd_supports_webp(),
+			'imagick_loaded'     => class_exists( 'Imagick' ),
+			'imagick_webp'       => $this->imagick_supports_webp(),
+			'preferred_engine'   => $this->preferred_engine(),
+			'can_convert'        => $this->can_convert(),
+			'memory_limit'       => ini_get( 'memory_limit' ),
+			'max_execution_time' => ini_get( 'max_execution_time' ),
+			'getimagesize'       => function_exists( 'getimagesize' ),
+			'finfo'              => class_exists( 'finfo' ),
 		);
 
 		return $this->cache;

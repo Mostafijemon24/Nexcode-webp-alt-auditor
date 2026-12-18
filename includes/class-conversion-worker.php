@@ -2,7 +2,7 @@
 /**
  * Background conversion worker (WP-Cron driven, bounded batches).
  *
- * @package Clean_WebP_Alt_Auditor
+ * @package Nexcode_WebP_Alt_Auditor
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -16,50 +16,50 @@ if ( ! defined( 'ABSPATH' ) ) {
  * the Diagnostics screen surfaces this. Batches are capped by the configured
  * batch size so a large library never blocks a single request.
  */
-class CWAA_Conversion_Worker {
+class NXWA_Conversion_Worker {
 
 	/**
 	 * Cron hook name.
 	 */
-	const CRON_HOOK = 'cwaa_process_queue';
+	const CRON_HOOK = 'nxwa_process_queue';
 
 	/**
 	 * Queue.
 	 *
-	 * @var CWAA_Conversion_Queue
+	 * @var NXWA_Conversion_Queue
 	 */
 	private $queue;
 
 	/**
 	 * Converter.
 	 *
-	 * @var CWAA_WebP_Converter
+	 * @var NXWA_WebP_Converter
 	 */
 	private $converter;
 
 	/**
 	 * Settings.
 	 *
-	 * @var CWAA_Settings
+	 * @var NXWA_Settings
 	 */
 	private $settings;
 
 	/**
 	 * Activity log.
 	 *
-	 * @var CWAA_Activity_Log
+	 * @var NXWA_Activity_Log
 	 */
 	private $log;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param CWAA_Conversion_Queue $queue     Queue.
-	 * @param CWAA_WebP_Converter   $converter Converter.
-	 * @param CWAA_Settings         $settings  Settings.
-	 * @param CWAA_Activity_Log     $log       Activity log.
+	 * @param NXWA_Conversion_Queue $queue     Queue.
+	 * @param NXWA_WebP_Converter   $converter Converter.
+	 * @param NXWA_Settings         $settings  Settings.
+	 * @param NXWA_Activity_Log     $log       Activity log.
 	 */
-	public function __construct( CWAA_Conversion_Queue $queue, CWAA_WebP_Converter $converter, CWAA_Settings $settings, CWAA_Activity_Log $log ) {
+	public function __construct( NXWA_Conversion_Queue $queue, NXWA_WebP_Converter $converter, NXWA_Settings $settings, NXWA_Activity_Log $log ) {
 		$this->queue     = $queue;
 		$this->converter = $converter;
 		$this->settings  = $settings;
@@ -67,29 +67,52 @@ class CWAA_Conversion_Worker {
 	}
 
 	/**
-	 * Register cron schedule and handler.
+	 * Register the cron handler and self-healing scheduler.
+	 *
+	 * The worker uses single events scheduled only while queued work exists, so
+	 * no custom cron interval is needed and nothing runs on an idle site.
 	 *
 	 * @return void
 	 */
 	public function register() {
-		add_filter( 'cron_schedules', array( $this, 'add_schedule' ) ); // phpcs:ignore WordPress.WP.CronInterval.ChangeDetected
 		add_action( self::CRON_HOOK, array( $this, 'run_batch' ) );
+		add_action( 'nxwa_job_enqueued', array( __CLASS__, 'schedule' ), 10, 0 );
+		add_action( 'admin_init', array( $this, 'maybe_reschedule' ) );
 	}
 
 	/**
-	 * Add a one-minute cron interval.
+	 * Schedule the next worker tick if one is not already pending.
 	 *
-	 * @param array $schedules Existing schedules.
-	 * @return array
+	 * Safe to call at any time, including during plugin activation, because it
+	 * relies only on WordPress core single-event scheduling.
+	 *
+	 * @param int $delay Seconds from now. Default 30.
+	 * @return bool True when an event is (or already was) scheduled.
 	 */
-	public function add_schedule( $schedules ) {
-		if ( ! isset( $schedules['cwaa_minutely'] ) ) {
-			$schedules['cwaa_minutely'] = array(
-				'interval' => 60,
-				'display'  => __( 'Every minute (Clean WebP & Alt Auditor)', 'clean-webp-alt-auditor' ),
-			);
+	public static function schedule( $delay = 30 ) {
+		if ( wp_next_scheduled( self::CRON_HOOK ) ) {
+			return true;
 		}
-		return $schedules;
+		$delay  = max( 1, (int) $delay );
+		$result = wp_schedule_single_event( time() + $delay, self::CRON_HOOK );
+		return ( true === $result || null === $result );
+	}
+
+	/**
+	 * Re-create a missing worker event while queued work remains.
+	 *
+	 * Covers cron events lost by another plugin clearing the schedule, a failed
+	 * tick, or a migration. Runs on admin_init only, with one cheap query.
+	 *
+	 * @return void
+	 */
+	public function maybe_reschedule() {
+		if ( wp_doing_ajax() || wp_next_scheduled( self::CRON_HOOK ) ) {
+			return;
+		}
+		if ( $this->queue->has_pending() ) {
+			self::schedule();
+		}
 	}
 
 	/**
@@ -121,6 +144,11 @@ class CWAA_Conversion_Worker {
 				);
 				++$converted;
 			}
+		}
+
+		// Keep going in bounded steps while work remains.
+		if ( $this->queue->has_pending() ) {
+			self::schedule( 60 );
 		}
 
 		return array(

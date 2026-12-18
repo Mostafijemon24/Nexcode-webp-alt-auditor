@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<ruleset name="Clean WebP & Alt Auditor">
+<ruleset name="Nexcode WebP &amp; Alt Auditor">
 	<description>WordPress Coding Standards for the plugin.</description>
 
 	<file>.</file>
@@ -13,14 +13,15 @@
 	<arg value="sp"/>
 
 	<rule ref="WordPress">
-		<!-- Allow short array syntax is not required; we follow WP long-array by default. -->
+		<!-- Class files are named class-{name}.php without the prefix; the autoloader relies on this. -->
+		<exclude name="WordPress.Files.FileName.InvalidClassFileName"/>
 	</rule>
 
 	<!-- Text domain enforcement. -->
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
-				<element value="clean-webp-alt-auditor"/>
+				<element value="nexcode-webp-alt-auditor"/>
 			</property>
 		</properties>
 	</rule>
