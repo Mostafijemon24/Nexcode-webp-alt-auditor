@@ -2,7 +2,7 @@
 /**
  * Rollback coordination for delivery and derivatives.
  *
- * @package Clean_WebP_Alt_Auditor
+ * @package Nexcode_WebP_Alt_Auditor
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -15,37 +15,37 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Rollback never deletes original source files. Global rollback disables the
  * delivery mapping; derivative cleanup is a separate, explicitly confirmed step.
  */
-class CWAA_Rollback_Manager {
+class NXWA_Rollback_Manager {
 
 	/**
 	 * Settings.
 	 *
-	 * @var CWAA_Settings
+	 * @var NXWA_Settings
 	 */
 	private $settings;
 
 	/**
 	 * Converter (for derivative cleanup).
 	 *
-	 * @var CWAA_WebP_Converter
+	 * @var NXWA_WebP_Converter
 	 */
 	private $converter;
 
 	/**
 	 * Activity log.
 	 *
-	 * @var CWAA_Activity_Log
+	 * @var NXWA_Activity_Log
 	 */
 	private $log;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param CWAA_Settings     $settings  Settings.
-	 * @param CWAA_WebP_Converter $converter Converter.
-	 * @param CWAA_Activity_Log $log       Activity log.
+	 * @param NXWA_Settings       $settings  Settings.
+	 * @param NXWA_WebP_Converter $converter Converter.
+	 * @param NXWA_Activity_Log   $log       Activity log.
 	 */
-	public function __construct( CWAA_Settings $settings, CWAA_WebP_Converter $converter, CWAA_Activity_Log $log ) {
+	public function __construct( NXWA_Settings $settings, NXWA_WebP_Converter $converter, NXWA_Activity_Log $log ) {
 		$this->settings  = $settings;
 		$this->converter = $converter;
 		$this->log       = $log;
@@ -59,13 +59,13 @@ class CWAA_Rollback_Manager {
 	public function disable_delivery() {
 		$all                  = $this->settings->all();
 		$all['delivery_mode'] = 'off';
-		update_option( CWAA_Settings::OPTION, $all );
+		update_option( NXWA_Settings::OPTION, $all );
 
-		$this->log->log( 'rollback', 'WebP delivery disabled; original delivery restored.', 0, CWAA_Activity_Log::INFO );
+		$this->log->log( 'rollback', 'WebP delivery disabled; original delivery restored.', 0, NXWA_Activity_Log::INFO );
 
 		return array(
 			'ok'      => true,
-			'message' => __( 'WebP delivery disabled. Original images are served again.', 'clean-webp-alt-auditor' ),
+			'message' => __( 'WebP delivery disabled. Original images are served again.', 'nexcode-webp-alt-auditor' ),
 		);
 	}
 
@@ -93,7 +93,7 @@ class CWAA_Rollback_Manager {
 			return array(
 				'ok'      => false,
 				'removed' => 0,
-				'message' => __( 'Refused: the original source file is missing or unreadable.', 'clean-webp-alt-auditor' ),
+				'message' => __( 'Refused: the original source file is missing or unreadable.', 'nexcode-webp-alt-auditor' ),
 			);
 		}
 
@@ -104,7 +104,7 @@ class CWAA_Rollback_Manager {
 			'removed' => $removed,
 			'message' => sprintf(
 				/* translators: %d: number of derivative files removed. */
-				_n( 'Removed %d WebP derivative. Original preserved.', 'Removed %d WebP derivatives. Original preserved.', $removed, 'clean-webp-alt-auditor' ),
+				_n( 'Removed %d WebP derivative. Original preserved.', 'Removed %d WebP derivatives. Original preserved.', $removed, 'nexcode-webp-alt-auditor' ),
 				$removed
 			),
 		);

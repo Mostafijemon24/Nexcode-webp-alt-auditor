@@ -2,7 +2,7 @@
 /**
  * Bounded activity log.
  *
- * @package Clean_WebP_Alt_Auditor
+ * @package Nexcode_WebP_Alt_Auditor
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Logs only operational metadata (event type, attachment id, short message).
  * It never stores secrets, file contents, or sensitive URLs.
  */
-class CWAA_Activity_Log {
+class NXWA_Activity_Log {
 
 	/**
 	 * Severity levels.
@@ -31,7 +31,7 @@ class CWAA_Activity_Log {
 	 */
 	private function table() {
 		global $wpdb;
-		return $wpdb->prefix . 'cwaa_activity';
+		return $wpdb->prefix . 'nxwa_activity';
 	}
 
 	/**
@@ -45,7 +45,7 @@ class CWAA_Activity_Log {
 	 * @return void
 	 */
 	public function log( $event_type, $message, $attachment_id = 0, $severity = self::INFO, $context = array() ) {
-		$settings  = new CWAA_Settings();
+		$settings  = new NXWA_Settings();
 		$log_level = $settings->get( 'log_level', 'info' );
 
 		if ( 'off' === $log_level ) {
@@ -91,39 +91,41 @@ class CWAA_Activity_Log {
 			)
 		);
 
-		$where  = array( '1=1' );
-		$params = array();
+		$type     = sanitize_key( (string) $args['type'] );
+		$severity = sanitize_key( (string) $args['severity'] );
+		$att_id   = absint( $args['attachment_id'] );
+		$per_page = max( 1, min( 200, absint( $args['per_page'] ) ) );
+		$page     = max( 1, absint( $args['page'] ) );
+		$offset   = ( $page - 1 ) * $per_page;
+		$table    = $this->table();
 
-		if ( '' !== $args['type'] ) {
-			$where[]  = 'event_type = %s';
-			$params[] = sanitize_key( $args['type'] );
-		}
-		if ( '' !== $args['severity'] ) {
-			$where[]  = 'severity = %s';
-			$params[] = sanitize_key( $args['severity'] );
-		}
-		if ( $args['attachment_id'] > 0 ) {
-			$where[]  = 'attachment_id = %d';
-			$params[] = absint( $args['attachment_id'] );
-		}
-
-		$where_sql = implode( ' AND ', $where );
-		$table     = $this->table();
-		$per_page  = max( 1, min( 200, absint( $args['per_page'] ) ) );
-		$page      = max( 1, absint( $args['page'] ) );
-		$offset    = ( $page - 1 ) * $per_page;
-
-		// Total.
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-		if ( $params ) {
-			$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE {$where_sql}", $params ) );
-		} else {
-			$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE {$where_sql}" );
-		}
-
-		$query_params = array_merge( $params, array( $per_page, $offset ) );
-		$items        = $wpdb->get_results(
-			$wpdb->prepare( "SELECT * FROM {$table} WHERE {$where_sql} ORDER BY id DESC LIMIT %d OFFSET %d", $query_params ),
+		// Static SQL: an empty filter value disables its condition.
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin-owned log table; live data.
+		$total = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				'SELECT COUNT(*) FROM %i WHERE ( %s = \'\' OR event_type = %s ) AND ( %s = \'\' OR severity = %s ) AND ( %d = 0 OR attachment_id = %d )',
+				$table,
+				$type,
+				$type,
+				$severity,
+				$severity,
+				$att_id,
+				$att_id
+			)
+		);
+		$items = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT * FROM %i WHERE ( %s = \'\' OR event_type = %s ) AND ( %s = \'\' OR severity = %s ) AND ( %d = 0 OR attachment_id = %d ) ORDER BY id DESC LIMIT %d OFFSET %d',
+				$table,
+				$type,
+				$type,
+				$severity,
+				$severity,
+				$att_id,
+				$att_id,
+				$per_page,
+				$offset
+			),
 			ARRAY_A
 		);
 		// phpcs:enable
@@ -141,13 +143,12 @@ class CWAA_Activity_Log {
 	 */
 	public function prune() {
 		global $wpdb;
-		$settings = new CWAA_Settings();
+		$settings = new NXWA_Settings();
 		$days     = absint( $settings->get( 'log_retention_days', 30 ) );
 		$cutoff   = gmdate( 'Y-m-d H:i:s', time() - ( $days * DAY_IN_SECONDS ) );
-		$table    = $this->table();
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-		return (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE created_at < %s", $cutoff ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin-owned log table.
+		return (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE created_at < %s', $this->table(), $cutoff ) );
 	}
 
 	/**
@@ -157,8 +158,7 @@ class CWAA_Activity_Log {
 	 */
 	public function clear() {
 		global $wpdb;
-		$table = $this->table();
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-		$wpdb->query( "TRUNCATE TABLE {$table}" );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Empties the plugin-owned log table.
+		$wpdb->query( $wpdb->prepare( 'TRUNCATE TABLE %i', $this->table() ) );
 	}
 }

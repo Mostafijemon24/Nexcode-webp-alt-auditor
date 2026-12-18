@@ -2,7 +2,7 @@
 /**
  * Read-only queries over image attachments for the admin inventory and audits.
  *
- * @package Clean_WebP_Alt_Auditor
+ * @package Nexcode_WebP_Alt_Auditor
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Provides bounded, paginated access to image attachments and their combined
  * conversion + alt-text status. Never loads the whole library into memory.
  */
-class CWAA_Attachment_Repository {
+class NXWA_Attachment_Repository {
 
 	/**
 	 * Supported source MIME types for conversion eligibility.
@@ -38,6 +38,37 @@ class CWAA_Attachment_Repository {
 			}
 		}
 		return $total;
+	}
+
+	/**
+	 * Count image attachments with a given conversion status.
+	 *
+	 * Covers both automatic (on-upload) and batch conversions, because both
+	 * record the status in attachment meta.
+	 *
+	 * @param string $status Conversion status, e.g. 'converted'.
+	 * @return int
+	 */
+	public function count_by_conversion_status( $status ) {
+		$query = new WP_Query(
+			array(
+				'post_type'              => 'attachment',
+				'post_status'            => 'inherit',
+				'post_mime_type'         => 'image',
+				'fields'                 => 'ids',
+				'posts_per_page'         => 1,
+				'no_found_rows'          => false,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+				'meta_query'             => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+					array(
+						'key'   => NXWA_WebP_Converter::STATUS_META,
+						'value' => sanitize_key( $status ),
+					),
+				),
+			)
+		);
+		return (int) $query->found_posts;
 	}
 
 	/**
@@ -92,20 +123,20 @@ class CWAA_Attachment_Repository {
 			$status = sanitize_key( $args['conversion_status'] );
 			if ( 'converted' === $status ) {
 				$meta_query[] = array(
-					'key'   => CWAA_WebP_Converter::STATUS_META,
+					'key'   => NXWA_WebP_Converter::STATUS_META,
 					'value' => 'converted',
 				);
 			} elseif ( 'not_converted' === $status ) {
 				$meta_query[] = array(
 					'relation' => 'OR',
 					array(
-						'key'     => CWAA_WebP_Converter::META_KEY,
+						'key'     => NXWA_WebP_Converter::META_KEY,
 						'compare' => 'NOT EXISTS',
 					),
 				);
 			} elseif ( 'failed' === $status ) {
 				$meta_query[] = array(
-					'key'   => CWAA_WebP_Converter::STATUS_META,
+					'key'   => NXWA_WebP_Converter::STATUS_META,
 					'value' => 'failed',
 				);
 			}
@@ -163,8 +194,8 @@ class CWAA_Attachment_Repository {
 		$mime          = get_post_mime_type( $attachment_id );
 		$alt           = get_post_meta( $attachment_id, '_wp_attachment_image_alt', true );
 		$has_alt_meta  = metadata_exists( 'post', $attachment_id, '_wp_attachment_image_alt' );
-		$webp          = get_post_meta( $attachment_id, CWAA_WebP_Converter::META_KEY, true );
-		$status        = get_post_meta( $attachment_id, CWAA_WebP_Converter::STATUS_META, true );
+		$webp          = get_post_meta( $attachment_id, NXWA_WebP_Converter::META_KEY, true );
+		$status        = get_post_meta( $attachment_id, NXWA_WebP_Converter::STATUS_META, true );
 
 		$filesize = 0;
 		if ( $file && file_exists( $file ) ) {
@@ -172,19 +203,19 @@ class CWAA_Attachment_Repository {
 		}
 
 		return array(
-			'id'            => $attachment_id,
-			'title'         => get_the_title( $attachment_id ),
-			'filename'      => $file ? wp_basename( $file ) : '',
-			'thumb'         => wp_get_attachment_image_url( $attachment_id, 'thumbnail' ),
-			'mime'          => $mime,
-			'width'         => isset( $meta['width'] ) ? (int) $meta['width'] : 0,
-			'height'        => isset( $meta['height'] ) ? (int) $meta['height'] : 0,
-			'filesize'      => $filesize,
-			'alt'           => is_string( $alt ) ? $alt : '',
-			'alt_status'    => CWAA_Alt_Review_Rules::classify( $has_alt_meta, is_string( $alt ) ? $alt : '' ),
-			'conversion'    => $status ? $status : ( in_array( $mime, self::convertible_mimes(), true ) ? 'not_processed' : 'unsupported' ),
-			'webp'          => is_array( $webp ) ? $webp : null,
-			'convertible'   => in_array( $mime, self::convertible_mimes(), true ),
+			'id'          => $attachment_id,
+			'title'       => get_the_title( $attachment_id ),
+			'filename'    => $file ? wp_basename( $file ) : '',
+			'thumb'       => wp_get_attachment_image_url( $attachment_id, 'thumbnail' ),
+			'mime'        => $mime,
+			'width'       => isset( $meta['width'] ) ? (int) $meta['width'] : 0,
+			'height'      => isset( $meta['height'] ) ? (int) $meta['height'] : 0,
+			'filesize'    => $filesize,
+			'alt'         => is_string( $alt ) ? $alt : '',
+			'alt_status'  => NXWA_Alt_Review_Rules::classify( $has_alt_meta, is_string( $alt ) ? $alt : '' ),
+			'conversion'  => $status ? $status : ( in_array( $mime, self::convertible_mimes(), true ) ? 'not_processed' : 'unsupported' ),
+			'webp'        => is_array( $webp ) ? $webp : null,
+			'convertible' => in_array( $mime, self::convertible_mimes(), true ),
 		);
 	}
 

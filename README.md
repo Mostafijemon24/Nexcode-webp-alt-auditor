@@ -1,4 +1,4 @@
-# Clean WebP & Alt Auditor
+# Nexcode WebP & Alt Auditor
 
 **Local WebP Image Converter & Alternative Text Auditor for WordPress.**
 
@@ -25,8 +25,8 @@ A lightweight, privacy-first WordPress plugin that converts JPEG/PNG uploads to 
 
 ## Installation
 
-1. Copy the plugin folder to `wp-content/plugins/clean-webp-alt-auditor/` (or install the ZIP).
-2. Activate **Clean WebP & Alt Auditor** in **Plugins**.
+1. Copy the plugin folder to `wp-content/plugins/nexcode-webp-alt-auditor/` (or install the ZIP).
+2. Activate **Nexcode WebP & Alt Auditor** in **Plugins**.
 3. Visit **WebP & Alt → Diagnostics** to confirm your server can encode WebP.
 
 ## Quick start
@@ -63,7 +63,7 @@ See [`docs/TESTING.md`](docs/TESTING.md) for the WordPress test-suite setup.
 
 ## Contributing
 
-Translations and bug reports are welcome. Strings use the `clean-webp-alt-auditor` text domain; a POT template lives in `languages/`. Please run `composer lint` before submitting.
+Translations and bug reports are welcome. Strings use the `nexcode-webp-alt-auditor` text domain; a POT template lives in `languages/`. Please run `composer lint` before submitting.
 
 ## License
 

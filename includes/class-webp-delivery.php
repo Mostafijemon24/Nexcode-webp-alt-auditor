@@ -2,7 +2,7 @@
 /**
  * Frontend WebP delivery (opt-in, non-destructive).
  *
- * @package Clean_WebP_Alt_Auditor
+ * @package Nexcode_WebP_Alt_Auditor
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -21,21 +21,21 @@ if ( ! defined( 'ABSPATH' ) ) {
  * An experimental `rewrite` mode (srcset URL substitution) is exposed but
  * documented as higher-risk in docs/IMAGE_CONVERSION.md.
  */
-class CWAA_WebP_Delivery {
+class NXWA_WebP_Delivery {
 
 	/**
 	 * Settings.
 	 *
-	 * @var CWAA_Settings
+	 * @var NXWA_Settings
 	 */
 	private $settings;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param CWAA_Settings $settings Settings.
+	 * @param NXWA_Settings $settings Settings.
 	 */
-	public function __construct( CWAA_Settings $settings ) {
+	public function __construct( NXWA_Settings $settings ) {
 		$this->settings = $settings;
 	}
 

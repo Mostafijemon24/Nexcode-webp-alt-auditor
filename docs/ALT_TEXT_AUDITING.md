@@ -6,7 +6,7 @@ A blank alt value is **not** automatically a defect. Decorative images are
 correctly served with `alt=""`. The auditor therefore keeps the following states
 strictly separate and never conflates them.
 
-## Classification rules (`CWAA_Alt_Review_Rules::classify`)
+## Classification rules (`NXWA_Alt_Review_Rules::classify`)
 
 | State | Condition |
 | --- | --- |
@@ -42,7 +42,7 @@ definitive accessibility judgment.
   `update_post_meta( …, '_wp_attachment_image_alt', … )`.
 - An intentional empty string is preserved (it is a valid value).
 - Existing alt text is never overwritten automatically.
-- Review/exclusion state lives in a single `_cwaa_alt_review` post meta key
+- Review/exclusion state lives in a single `_nxwa_alt_review` post meta key
   (`reviewed` | `excluded`), not a custom table.
 
 ## Guidance surfaced in the UI

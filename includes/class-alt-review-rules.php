@@ -2,7 +2,7 @@
 /**
  * Alt-text classification and review heuristics.
  *
- * @package Clean_WebP_Alt_Auditor
+ * @package Nexcode_WebP_Alt_Auditor
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * This class has no WordPress dependencies so it can be unit-tested in isolation.
  */
-class CWAA_Alt_Review_Rules {
+class NXWA_Alt_Review_Rules {
 
 	const MISSING = 'missing';
 	const EMPTY_T = 'empty';
@@ -128,12 +128,12 @@ class CWAA_Alt_Review_Rules {
 	 */
 	public static function flag_label( $code ) {
 		$labels = array(
-			'filename_like'       => __( 'Looks like a filename', 'clean-webp-alt-auditor' ),
-			'matches_filename'    => __( 'Matches the source filename', 'clean-webp-alt-auditor' ),
-			'generic_placeholder' => __( 'Generic placeholder word', 'clean-webp-alt-auditor' ),
-			'redundant_prefix'    => __( 'Redundant "image of" prefix', 'clean-webp-alt-auditor' ),
-			'very_long'           => __( 'Unusually long', 'clean-webp-alt-auditor' ),
-			'repetitive'          => __( 'Repetitive wording', 'clean-webp-alt-auditor' ),
+			'filename_like'       => __( 'Looks like a filename', 'nexcode-webp-alt-auditor' ),
+			'matches_filename'    => __( 'Matches the source filename', 'nexcode-webp-alt-auditor' ),
+			'generic_placeholder' => __( 'Generic placeholder word', 'nexcode-webp-alt-auditor' ),
+			'redundant_prefix'    => __( 'Redundant "image of" prefix', 'nexcode-webp-alt-auditor' ),
+			'very_long'           => __( 'Unusually long', 'nexcode-webp-alt-auditor' ),
+			'repetitive'          => __( 'Repetitive wording', 'nexcode-webp-alt-auditor' ),
 		);
 		return isset( $labels[ $code ] ) ? $labels[ $code ] : $code;
 	}

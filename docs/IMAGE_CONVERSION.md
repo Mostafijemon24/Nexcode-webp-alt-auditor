@@ -8,7 +8,7 @@
 
 ## Engines
 
-`CWAA_Capabilities` detects real WebP support:
+`NXWA_Capabilities` detects real WebP support:
 
 - **Imagick** is preferred when `Imagick::queryFormats('WEBP')` is non-empty.
 - **GD** is used when `gd_info()['WebP Support']` and `imagewebp()` exist.
@@ -28,7 +28,7 @@
 - This avoids colliding with a pre-existing `photo.webp` and keeps the
   source→derivative mapping unambiguous.
 - Each registered image size is converted when "Convert thumbnails" is enabled;
-  the per-size map and byte totals are stored in the `_cwaa_webp` attachment meta.
+  the per-size map and byte totals are stored in the `_nxwa_webp` attachment meta.
 
 ## Quality
 
@@ -40,10 +40,12 @@
 
 ## Batch processing
 
-- Scanning enqueues eligible attachments into `cwaa_jobs` in bounded sweeps
+- Scanning enqueues eligible attachments into `nxwa_jobs` in bounded sweeps
   (200 per AJAX request) — the whole library is never loaded into memory.
-- The cron worker (`cwaa_minutely`) claims up to `batch_size` queued jobs per
-  tick, marks them `processing`, converts, then records the result.
+- The cron worker (`nxwa_process_queue`, a WP-Cron single event scheduled only
+  while queued work exists) claims up to `batch_size` queued jobs per tick,
+  marks them `processing`, converts, records the result, and schedules the next
+  tick if work remains. No custom cron interval is registered.
 - `recover_stale()` returns jobs stuck in `processing` > 10 minutes to `queued`.
 - Retry re-queues failed jobs; cancel removes pending/processing rows.
 
@@ -51,7 +53,7 @@
 
 `not_processed`, `queued`, `processing`, `converted`, `skipped`, `unsupported`,
 `failed`, `interrupted` (recovered), plus `missing derivative` surfaced in the
-inventory when `_cwaa_webp` references a file that no longer exists.
+inventory when `_nxwa_webp` references a file that no longer exists.
 
 A job is only marked `converted` after a valid WebP file is written — never
 because it was queued or attempted.

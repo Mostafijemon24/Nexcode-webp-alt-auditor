@@ -7,7 +7,7 @@ implemented markup lives in `admin/views/`.
 
 ```
 ┌ WebP & Alt ───────────────────────────────────────────────┐
-│ Clean WebP & Alt Auditor      Local WebP + alt auditing     │
+│ Nexcode WebP & Alt Auditor      Local WebP + alt auditing     │
 │ [Open Converter] [Open Auditor] [Settings]                  │
 │ (notice: no WebP engine — only if unsupported)              │
 │ ┌ metric ┐ ┌ metric ┐ ┌ metric ┐ ┌ metric ┐ ┌ metric ┐     │

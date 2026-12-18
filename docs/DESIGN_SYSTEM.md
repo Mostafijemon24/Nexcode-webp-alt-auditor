@@ -37,11 +37,11 @@ admin themes.
 
 ## Layout
 
-- `.cwaa-wrap` max-width 1200px.
-- `.cwaa-metrics` responsive auto-fill grid (min 160–180px).
-- `.cwaa-columns` two-up, collapsing to one column ≤ 782px.
+- `.nxwa-wrap` max-width 1200px.
+- `.nxwa-metrics` responsive auto-fill grid (min 160–180px).
+- `.nxwa-columns` two-up, collapsing to one column ≤ 782px.
 
 ## Status semantics
 
-Color is always paired with a text label (`.cwaa-badge-*`), satisfying "no
+Color is always paired with a text label (`.nxwa-badge-*`), satisfying "no
 color-only status communication".

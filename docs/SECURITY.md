@@ -3,16 +3,16 @@
 ## Authorization & request verification
 
 - Every state-changing operation is handled over `admin-ajax.php` and passes
-  through `CWAA_Admin_Actions::guard()`, which:
-  1. verifies the `cwaa_admin` nonce via `check_ajax_referer()`, and
+  through `NXWA_Admin_Actions::guard()`, which:
+  1. verifies the `nxwa_admin` nonce via `check_ajax_referer()`, and
   2. enforces `current_user_can( 'manage_options' )`.
 - The nonce proves intent/origin; it is never used as a substitute for the
   capability check.
-- Admin pages re-check the capability before rendering (`CWAA_Admin_Pages::view`).
+- Admin pages re-check the capability before rendering (`NXWA_Admin_Pages::view`).
 
 ## Input validation & sanitization
 
-- Settings are validated and clamped in `CWAA_Settings::sanitize()`:
+- Settings are validated and clamped in `NXWA_Settings::sanitize()`:
   whitelisted enums (`delivery_mode`, `audit_scope`, `log_level`, source
   formats), `absint()` with min/max clamps (quality 40–100, batch 1–50, size and
   dimension ceilings). Arbitrary filesystem paths and memory limits cannot be set.
@@ -48,7 +48,7 @@
 
 - All dynamic SQL uses `$wpdb->prepare()`; table names are plugin-controlled
   constants, not user input.
-- The `cwaa_jobs` unique key on `attachment_id` prevents duplicate jobs.
+- The `nxwa_jobs` unique key on `attachment_id` prevents duplicate jobs.
 - Attachment IDs are validated as real attachments before mutation.
 
 ## Privacy

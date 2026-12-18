@@ -2,37 +2,37 @@
 /**
  * Settings validation tests.
  *
- * @package Clean_WebP_Alt_Auditor
+ * @package Nexcode_WebP_Alt_Auditor
  */
 
 /**
- * @covers CWAA_Settings
+ * @covers NXWA_Settings
  */
-class CWAA_Test_Settings extends WP_UnitTestCase {
+class NXWA_Test_Settings extends WP_UnitTestCase {
 
 	/**
 	 * Settings instance.
 	 *
-	 * @var CWAA_Settings
+	 * @var NXWA_Settings
 	 */
 	private $settings;
 
 	public function set_up() {
 		parent::set_up();
-		$this->settings = new CWAA_Settings();
+		$this->settings = new NXWA_Settings();
 	}
 
 	public function test_quality_is_clamped() {
 		$out = $this->settings->sanitize( array( 'quality' => 500 ) );
-		$this->assertSame( CWAA_Settings::QUALITY_MAX, $out['quality'] );
+		$this->assertSame( NXWA_Settings::QUALITY_MAX, $out['quality'] );
 
 		$out = $this->settings->sanitize( array( 'quality' => 1 ) );
-		$this->assertSame( CWAA_Settings::QUALITY_MIN, $out['quality'] );
+		$this->assertSame( NXWA_Settings::QUALITY_MIN, $out['quality'] );
 	}
 
 	public function test_batch_size_is_clamped() {
 		$out = $this->settings->sanitize( array( 'batch_size' => 9999 ) );
-		$this->assertSame( CWAA_Settings::BATCH_MAX, $out['batch_size'] );
+		$this->assertSame( NXWA_Settings::BATCH_MAX, $out['batch_size'] );
 	}
 
 	public function test_keep_original_defaults_true_without_confirm() {

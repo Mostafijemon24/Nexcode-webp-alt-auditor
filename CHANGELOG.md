@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-18
+
+### Changed
+
+- Renamed to Nexcode WebP & Alt Auditor (slug `nexcode-webp-alt-auditor`);
+  code prefix changed from `cwaa` to `nxwa`.
+- Updated Author URI; removed the Plugin URI that pointed to a private repository.
+
+### Fixed
+
+- Activation scheduled the worker with a custom cron interval that was not yet
+  registered, so queued conversions were never processed by WP-Cron. The worker
+  now uses on-demand single events and reschedules itself while work remains.
+- Custom tables used zero-date defaults that fail on strict MySQL modes.
+- Reduced-motion CSS rule was not scoped to plugin screens.
+
 ## [1.0.0] - 2026-10-15
 
 ### Added
@@ -29,4 +45,3 @@ All notable changes to this project are documented here. The format is based on
 - Internationalization throughout; WordPress Coding Standards and PHPUnit config;
   GitHub Actions CI.
 
-[1.0.0]: https://github.com/mostafijemon/clean-webp-alt-auditor/releases/tag/1.0.0

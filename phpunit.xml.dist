@@ -8,7 +8,7 @@
 	convertWarningsToExceptions="true"
 	>
 	<testsuites>
-		<testsuite name="Clean WebP &amp; Alt Auditor">
+		<testsuite name="Nexcode WebP &amp; Alt Auditor">
 			<directory suffix=".php">./tests/</directory>
 			<exclude>tests/bootstrap.php</exclude>
 			<exclude>tests/standalone.php</exclude>

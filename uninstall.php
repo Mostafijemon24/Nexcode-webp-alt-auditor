@@ -7,7 +7,7 @@
  * or generated WebP derivatives from disk, to avoid irreversible data loss; the
  * documentation explains how to remove derivatives beforehand via the UI.
  *
- * @package Clean_WebP_Alt_Auditor
+ * @package Nexcode_WebP_Alt_Auditor
  */
 
 // Exit if accessed directly or not during an uninstall.
@@ -18,23 +18,23 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 global $wpdb;
 
 // Remove options.
-delete_option( 'cwaa_settings' );
-delete_option( 'cwaa_db_version' );
+delete_option( 'nxwa_settings' );
+delete_option( 'nxwa_db_version' );
 
 // Remove plugin-owned post meta.
-delete_post_meta_by_key( '_cwaa_webp' );
-delete_post_meta_by_key( '_cwaa_status' );
-delete_post_meta_by_key( '_cwaa_alt_review' );
+delete_post_meta_by_key( '_nxwa_webp' );
+delete_post_meta_by_key( '_nxwa_status' );
+delete_post_meta_by_key( '_nxwa_alt_review' );
 
 // Drop custom tables.
-$tables = array(
-	$wpdb->prefix . 'cwaa_jobs',
-	$wpdb->prefix . 'cwaa_activity',
+$nxwa_tables = array(
+	$wpdb->prefix . 'nxwa_jobs',
+	$wpdb->prefix . 'nxwa_activity',
 );
-foreach ( $tables as $table ) {
-	// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-	$wpdb->query( "DROP TABLE IF EXISTS {$table}" );
+foreach ( $nxwa_tables as $nxwa_table ) {
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Removing the plugin's own tables on uninstall.
+	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $nxwa_table ) );
 }
 
 // Clear any scheduled events.
-wp_clear_scheduled_hook( 'cwaa_process_queue' );
+wp_clear_scheduled_hook( 'nxwa_process_queue' );

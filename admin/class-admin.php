@@ -2,7 +2,7 @@
 /**
  * Admin controller: menus, assets, and screen routing.
  *
- * @package Clean_WebP_Alt_Auditor
+ * @package Nexcode_WebP_Alt_Auditor
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -13,31 +13,31 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Registers the admin menu, loads assets only on plugin screens, and wires up
  * the page renderer and AJAX actions.
  */
-class CWAA_Admin {
+class NXWA_Admin {
 
 	/**
 	 * Top-level menu slug.
 	 */
-	const MENU_SLUG = 'cwaa-overview';
+	const MENU_SLUG = 'nxwa-overview';
 
 	/**
 	 * Plugin container.
 	 *
-	 * @var CWAA_Plugin
+	 * @var NXWA_Plugin
 	 */
 	private $plugin;
 
 	/**
 	 * Page renderer.
 	 *
-	 * @var CWAA_Admin_Pages
+	 * @var NXWA_Admin_Pages
 	 */
 	private $pages;
 
 	/**
 	 * AJAX actions.
 	 *
-	 * @var CWAA_Admin_Actions
+	 * @var NXWA_Admin_Actions
 	 */
 	private $actions;
 
@@ -51,12 +51,12 @@ class CWAA_Admin {
 	/**
 	 * Constructor.
 	 *
-	 * @param CWAA_Plugin $plugin Plugin container.
+	 * @param NXWA_Plugin $plugin Plugin container.
 	 */
-	public function __construct( CWAA_Plugin $plugin ) {
+	public function __construct( NXWA_Plugin $plugin ) {
 		$this->plugin  = $plugin;
-		$this->pages   = new CWAA_Admin_Pages( $plugin );
-		$this->actions = new CWAA_Admin_Actions( $plugin );
+		$this->pages   = new NXWA_Admin_Pages( $plugin );
+		$this->actions = new NXWA_Admin_Actions( $plugin );
 	}
 
 	/**
@@ -77,11 +77,11 @@ class CWAA_Admin {
 	 * @return void
 	 */
 	public function register_menu() {
-		$cap = CWAA_Capabilities::REQUIRED_CAP;
+		$cap = NXWA_Capabilities::REQUIRED_CAP;
 
 		$this->hooks[] = add_menu_page(
-			__( 'Clean WebP & Alt Auditor', 'clean-webp-alt-auditor' ),
-			__( 'WebP & Alt', 'clean-webp-alt-auditor' ),
+			__( 'Nexcode WebP & Alt Auditor', 'nexcode-webp-alt-auditor' ),
+			__( 'WebP & Alt', 'nexcode-webp-alt-auditor' ),
 			$cap,
 			self::MENU_SLUG,
 			array( $this->pages, 'render_overview' ),
@@ -90,13 +90,13 @@ class CWAA_Admin {
 		);
 
 		$submenus = array(
-			array( self::MENU_SLUG, __( 'Overview', 'clean-webp-alt-auditor' ), __( 'Overview', 'clean-webp-alt-auditor' ), array( $this->pages, 'render_overview' ) ),
-			array( 'cwaa-converter', __( 'Image Converter', 'clean-webp-alt-auditor' ), __( 'Image Converter', 'clean-webp-alt-auditor' ), array( $this->pages, 'render_converter' ) ),
-			array( 'cwaa-auditor', __( 'Alt-Text Auditor', 'clean-webp-alt-auditor' ), __( 'Alt-Text Auditor', 'clean-webp-alt-auditor' ), array( $this->pages, 'render_auditor' ) ),
-			array( 'cwaa-inventory', __( 'Image Inventory', 'clean-webp-alt-auditor' ), __( 'Image Inventory', 'clean-webp-alt-auditor' ), array( $this->pages, 'render_inventory' ) ),
-			array( 'cwaa-activity', __( 'Activity History', 'clean-webp-alt-auditor' ), __( 'Activity', 'clean-webp-alt-auditor' ), array( $this->pages, 'render_activity' ) ),
-			array( 'cwaa-settings', __( 'Settings', 'clean-webp-alt-auditor' ), __( 'Settings', 'clean-webp-alt-auditor' ), array( $this->pages, 'render_settings' ) ),
-			array( 'cwaa-diagnostics', __( 'Diagnostics', 'clean-webp-alt-auditor' ), __( 'Diagnostics', 'clean-webp-alt-auditor' ), array( $this->pages, 'render_diagnostics' ) ),
+			array( self::MENU_SLUG, __( 'Overview', 'nexcode-webp-alt-auditor' ), __( 'Overview', 'nexcode-webp-alt-auditor' ), array( $this->pages, 'render_overview' ) ),
+			array( 'nxwa-converter', __( 'Image Converter', 'nexcode-webp-alt-auditor' ), __( 'Image Converter', 'nexcode-webp-alt-auditor' ), array( $this->pages, 'render_converter' ) ),
+			array( 'nxwa-auditor', __( 'Alt-Text Auditor', 'nexcode-webp-alt-auditor' ), __( 'Alt-Text Auditor', 'nexcode-webp-alt-auditor' ), array( $this->pages, 'render_auditor' ) ),
+			array( 'nxwa-inventory', __( 'Image Inventory', 'nexcode-webp-alt-auditor' ), __( 'Image Inventory', 'nexcode-webp-alt-auditor' ), array( $this->pages, 'render_inventory' ) ),
+			array( 'nxwa-activity', __( 'Activity History', 'nexcode-webp-alt-auditor' ), __( 'Activity', 'nexcode-webp-alt-auditor' ), array( $this->pages, 'render_activity' ) ),
+			array( 'nxwa-settings', __( 'Settings', 'nexcode-webp-alt-auditor' ), __( 'Settings', 'nexcode-webp-alt-auditor' ), array( $this->pages, 'render_settings' ) ),
+			array( 'nxwa-diagnostics', __( 'Diagnostics', 'nexcode-webp-alt-auditor' ), __( 'Diagnostics', 'nexcode-webp-alt-auditor' ), array( $this->pages, 'render_diagnostics' ) ),
 		);
 
 		foreach ( $submenus as $sm ) {
@@ -116,34 +116,34 @@ class CWAA_Admin {
 		}
 
 		wp_enqueue_style(
-			'cwaa-admin',
-			CWAA_PLUGIN_URL . 'admin/css/admin.css',
+			'nxwa-admin',
+			NXWA_PLUGIN_URL . 'admin/css/admin.css',
 			array(),
-			CWAA_VERSION
+			NXWA_VERSION
 		);
 
 		wp_enqueue_script(
-			'cwaa-admin',
-			CWAA_PLUGIN_URL . 'admin/js/admin.js',
+			'nxwa-admin',
+			NXWA_PLUGIN_URL . 'admin/js/admin.js',
 			array( 'jquery', 'wp-i18n' ),
-			CWAA_VERSION,
+			NXWA_VERSION,
 			true
 		);
 
-		wp_set_script_translations( 'cwaa-admin', 'clean-webp-alt-auditor' );
+		wp_set_script_translations( 'nxwa-admin', 'nexcode-webp-alt-auditor' );
 
 		wp_localize_script(
-			'cwaa-admin',
-			'cwaaData',
+			'nxwa-admin',
+			'nxwaData',
 			array(
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'nonce'   => wp_create_nonce( CWAA_Admin_Actions::NONCE ),
+				'nonce'   => wp_create_nonce( NXWA_Admin_Actions::NONCE ),
 				'strings' => array(
-					'confirmBulk'    => __( 'Apply this change to all selected images? This cannot be undone automatically.', 'clean-webp-alt-auditor' ),
-					'confirmCleanup' => __( 'Delete plugin-generated WebP derivatives for this image? Original files are always preserved.', 'clean-webp-alt-auditor' ),
-					'working'        => __( 'Working…', 'clean-webp-alt-auditor' ),
-					'done'           => __( 'Done', 'clean-webp-alt-auditor' ),
-					'error'          => __( 'Something went wrong. Please try again.', 'clean-webp-alt-auditor' ),
+					'confirmBulk'    => __( 'Apply this change to all selected images? This cannot be undone automatically.', 'nexcode-webp-alt-auditor' ),
+					'confirmCleanup' => __( 'Delete plugin-generated WebP derivatives for this image? Original files are always preserved.', 'nexcode-webp-alt-auditor' ),
+					'working'        => __( 'Working…', 'nexcode-webp-alt-auditor' ),
+					'done'           => __( 'Done', 'nexcode-webp-alt-auditor' ),
+					'error'          => __( 'Something went wrong. Please try again.', 'nexcode-webp-alt-auditor' ),
 				),
 			)
 		);
