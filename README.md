@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/banner.svg" alt="Nexcode WebP &amp; Alt Auditor — Local WebP image converter and alternative-text auditor for WordPress." width="100%">
+  <img src=".github/assets/banner.jpg" alt="Nexcode WebP &amp; Alt Auditor — Local WebP image converter and alternative-text auditor for WordPress." width="100%">
 </p>
 
 <h1 align="center">Nexcode WebP &amp; Alt Auditor</h1>
